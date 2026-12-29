@@ -60,17 +60,23 @@ for certificate and hostname verification, configure `sslmode=verify-full` and a
 If the Supabase direct hostname is IPv6-only and your network lacks IPv6, use the Supabase-provided
 IPv4-compatible session pooler connection string.
 
-Run `backend/postgres_schema.sql` against a new database before starting the API.
-Startup verifies the business-table columns; it does not migrate existing tables or SQLite data.
-Orders, uploads metadata, webhooks and handoffs then use PostgreSQL. Uploaded photo files still live in
-the configured local storage directory. When the assistant is enabled, it creates and manages its
+Run `backend/postgres_schema.sql` before starting the API (safe to re-run; it also adds `uploads.data`
+to tables created by an earlier version). Startup verifies the business-table columns but does not migrate them.
+Orders, webhooks, handoffs and uploads, including the photo bytes (`uploads.data`), then use PostgreSQL.
+Photos count towards the database size and plan limits (up to 8 MB each).
+
+To copy photos stored on local disk into PostgreSQL, run `python -m backend.migrate_photos`. It verifies
+checksums, is safe to re-run, leaves local files and SQLite untouched, and also copies any order that owns
+a copied photo (with its items, events and handoffs). Other SQLite orders are not copied.
+
+When the assistant is enabled, it creates and manages its
 checkpoint tables in a separate `wraply_agent` schema; the database role needs schema-creation and
 DDL permissions. That schema must not grant usage to `PUBLIC`, `anon`, or `authenticated`.
-Existing SQLite orders and assistant conversations are not automatically copied. Plan and verify a
+Existing SQLite data and assistant conversations are not automatically copied. Plan and verify a
 separate data migration and retain the original SQLite files before switching.
 
 With PostgreSQL, the app does not create database backups. Configure and test Supabase/PostgreSQL
-backups separately, alongside backups of photo files. The app serializes its write transactions
+backups separately; they include the photos. The app serializes its write transactions
 using a PostgreSQL advisory lock; external writers must coordinate separately.
 
 ## Photo design previews
@@ -125,7 +131,8 @@ Put a private **replacement** key in `backend/.env` (never in chat, frontend cod
 
 ```dotenv
 OPENAI_API_KEY=your_private_replacement_key
-OPENAI_IMAGE_MODEL=gpt-image-1.5
+OPENAI_IMAGE_MODEL=gpt-image-2.6-flare
+OPENAI_IMAGE_QUALITY=low
 OPENAI_IMAGE_DAILY_CAP=20
 ```
 
@@ -136,7 +143,9 @@ API billing and, where required, organization verification are separate from a C
 Install `requirements.txt` and restart the API after changing settings.
 
 Click **Generate AI image (paid)** on an individual design to send up to three resized, metadata-stripped
-photos to OpenAI. One new 1024x1024 PNG is requested per click, at low output quality for previews.
+photos to OpenAI. Before generating, choose the image size, background, frame (not used for mugs), number of
+images (1-10) and optional extra instructions (500 characters). Defaults: one 1024x1024 PNG, automatic
+background and frame, no extra instructions, `low` quality. Custom sizes need a GPT Image 2.5/2.6 model.
 Each style has its own art direction: portrait styles request their named artistic medium,
 while frames, collages, canvases and mugs request their specific product mockup. Faces and details may change; results are not guaranteed
 to be print-ready or purchasable. The original uploads and cart stay unchanged.
@@ -146,7 +155,7 @@ Opening or closing the frame personalizer preserves generated results and in-fli
 
 Generation requires explicit consent, accepts only unclaimed, non-deleted uploads,
 and is limited to 3 attempts per IP per 10 minutes, one in-flight edit per API process,
-and `OPENAI_IMAGE_DAILY_CAP` attempts globally per day. Failed provider calls count toward the cap.
+and `OPENAI_IMAGE_DAILY_CAP` images globally per day. Images from failed provider calls count toward the cap.
 Provider retries are disabled to avoid accidental duplicate paid requests.
 These limits are in-memory and reset on API restart; also configure project spending limits in OpenAI.
 The daily image budget is separate from the Anthropic assistant budget.

@@ -1,0 +1,37 @@
+# docker compose up -d --build
+# Needs backend/.env (copy backend/.env.example). Put TLS in front of the `web` service.
+x-backend: &backend
+  build: { context: ., dockerfile: deploy/backend.Dockerfile }
+  env_file:
+    - path: .env
+      required: false
+    - path: backend/.env
+      required: true
+  environment:
+    APP_ENV: production
+    TRUST_PROXY: "1"
+  volumes:
+    - wraply-data:/app/backend/data
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *backend
+
+  # Reconciles payments, expires orders, purges photos, and backs up SQLite.
+  maintenance:
+    <<: *backend
+    command: ["python", "-m", "backend.maintenance", "loop"]
+    healthcheck:
+      disable: true
+
+  web:
+    build: { context: ., dockerfile: deploy/frontend.Dockerfile }
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  wraply-data:

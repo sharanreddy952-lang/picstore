@@ -1,0 +1,38 @@
+.order-design-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.order-design-preview {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.order-design-preview > img {
+  display: block;
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+  background: var(--canvas);
+}
+
+.order-design-preview .design-preview-stage {
+  height: 240px;
+}
+
+.order-design-preview figcaption {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  font-size: 13px;
+}
+
+.order-design-preview figcaption span,
+.order-design-preview figcaption small {
+  color: var(--muted);
+}

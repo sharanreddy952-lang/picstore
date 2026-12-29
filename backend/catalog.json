@@ -1,0 +1,969 @@
+{
+  "categories": [
+    "All products",
+    "Trending",
+    "Top selling",
+    "Frames & wall decor",
+    "Albums",
+    "Glowing gifts",
+    "Secret & magical gifts",
+    "Birthday & anniversary",
+    "Couples special",
+    "Loved special"
+  ],
+  "frame_price": 1499,
+  "products": [
+    {
+      "id": "our-story-photo-frame-set",
+      "name": "Our Story Photo Frame Set",
+      "category": "Frames & wall decor",
+      "description": "Turn your favorite memories into a beautiful display.",
+      "price": 1499,
+      "old_price": 1899,
+      "rating": 4.9,
+      "reviews": 124,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "little-luxuries-hamper",
+      "name": "Little Luxuries Hamper",
+      "category": "Birthday & anniversary",
+      "description": "A joyful assortment of thoughtful treats and keepsakes.",
+      "price": 1899,
+      "old_price": 2299,
+      "rating": 4.8,
+      "reviews": 98,
+      "badge": "Popular",
+      "image": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "forever-rose-message",
+      "name": "Forever Rose Message",
+      "category": "Loved special",
+      "description": "A romantic rose and personalized note for someone special.",
+      "price": 899,
+      "old_price": 1199,
+      "rating": 4.9,
+      "reviews": 163,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "executive-name-wallet",
+      "name": "Executive Name Wallet",
+      "category": "Top selling",
+      "description": "Premium personalized wallet with an elegant finish.",
+      "price": 2499,
+      "old_price": 2999,
+      "rating": 4.7,
+      "reviews": 71,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "secret-heart-photo-keychain",
+      "name": "Secret Heart Photo Keychain",
+      "category": "Secret & magical gifts",
+      "description": "A tiny keepsake that keeps a favorite moment close.",
+      "price": 519,
+      "old_price": 699,
+      "rating": 4.8,
+      "reviews": 86,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1586104195538-050b9f74f58e?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "drive-safe-keychain",
+      "name": "Drive Safe Keychain",
+      "category": "Loved special",
+      "description": "A personal reminder for every journey they make.",
+      "price": 719,
+      "old_price": 899,
+      "rating": 4.8,
+      "reviews": 105,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1594534475808-b18fc33b045e?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "enchanted-moon-lamp",
+      "name": "Enchanted Moon Lamp",
+      "category": "Glowing gifts",
+      "description": "Warm ambient light with a personalized magical touch.",
+      "price": 1749,
+      "old_price": 2199,
+      "rating": 4.9,
+      "reviews": 142,
+      "badge": "Trending",
+      "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "couple-line-art-lamp",
+      "name": "Couple Line Art Lamp",
+      "category": "Couples special",
+      "description": "Your favorite portrait transformed into glowing line art.",
+      "price": 1979,
+      "old_price": 2499,
+      "rating": 4.9,
+      "reviews": 118,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1544979590-37e9b47eb705?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "heart-shape-pearl-keepsake",
+      "name": "Heart Shape Pearl Keepsake",
+      "category": "Couples special",
+      "description": "A handcrafted heart made to celebrate your bond.",
+      "price": 2499,
+      "old_price": 2999,
+      "rating": 4.7,
+      "reviews": 59,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "little-dragon-keychain",
+      "name": "Little Dragon Keychain",
+      "category": "Trending",
+      "description": "A playful pocket companion with plenty of character.",
+      "price": 299,
+      "old_price": 399,
+      "rating": 4.6,
+      "reviews": 44,
+      "badge": "Just added",
+      "image": "https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "engraved-heart-plaque",
+      "name": "Engraved Heart Plaque",
+      "category": "Frames & wall decor",
+      "description": "Natural wood engraved with names and a meaningful date.",
+      "price": 1099,
+      "old_price": 1499,
+      "rating": 4.8,
+      "reviews": 91,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "timeless-portrait-frame",
+      "name": "Timeless Portrait Frame",
+      "category": "Frames & wall decor",
+      "description": "A vivid premium portrait framed for a lifetime.",
+      "price": 2499,
+      "old_price": 2899,
+      "rating": 4.7,
+      "reviews": 68,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "personalized-music-plaque",
+      "name": "Personalized Music Plaque",
+      "category": "Loved special",
+      "description": "Your song, photo and message in one glowing keepsake.",
+      "price": 1649,
+      "old_price": 1999,
+      "rating": 4.9,
+      "reviews": 177,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "mini-rider-collectible",
+      "name": "Mini Rider Collectible",
+      "category": "Trending",
+      "description": "A detailed miniature for the road lover in your life.",
+      "price": 799,
+      "old_price": 999,
+      "rating": 4.5,
+      "reviews": 37,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "memory-lane-double-frame",
+      "name": "Memory Lane Double Frame",
+      "category": "Albums",
+      "description": "Two moments, beautifully presented side by side.",
+      "price": 1499,
+      "old_price": 1799,
+      "rating": 4.8,
+      "reviews": 112,
+      "badge": "Limited",
+      "image": "https://images.unsplash.com/photo-1582053433976-25c00369fc93?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "crystal-memory-globe",
+      "name": "Crystal Memory Globe",
+      "category": "Glowing gifts",
+      "description": "A treasured photograph etched into glowing crystal.",
+      "price": 1979,
+      "old_price": 2399,
+      "rating": 4.9,
+      "reviews": 139,
+      "badge": null,
+      "image": "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "our-story-memory-book",
+      "name": "Our Story Memory Book",
+      "category": "Personalized keepsake",
+      "description": "A beautifully composed memory book for the photographs and words that tell your story.",
+      "price": 1499,
+      "old_price": 1899,
+      "rating": 4.9,
+      "reviews": 126,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "cozy-celebration-box",
+      "name": "Cozy Celebration Box",
+      "category": "Curated hamper",
+      "description": "A joyful edit of comforting treats and thoughtful keepsakes, wrapped for their special day.",
+      "price": 1899,
+      "old_price": 2299,
+      "rating": 4.9,
+      "reviews": 121,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "forever-rose-note",
+      "name": "Forever Rose & Note",
+      "category": "Romantic gift",
+      "description": "An enduring rose paired with a personal message for someone held close.",
+      "price": 899,
+      "old_price": 1199,
+      "rating": 4.9,
+      "reviews": 138,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "executive-gift-set",
+      "name": "Executive Gift Set",
+      "category": "Premium collection",
+      "description": "A polished collection of useful essentials, personalized for a lasting impression.",
+      "price": 2499,
+      "old_price": 2999,
+      "rating": 4.9,
+      "reviews": 104,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "celestial-memory-lamp",
+      "name": "Celestial Memory Lamp",
+      "category": "Personalized glowing gift",
+      "description": "A softly glowing memory lamp personalized with a photograph and message that feel uniquely theirs.",
+      "price": 1299,
+      "old_price": 1599,
+      "rating": 4.9,
+      "reviews": 120,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1542038382126-77ae2819338d?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "the-little-joy-box",
+      "name": "The Little Joy Box",
+      "category": "Curated gift box",
+      "description": "A cheerful collection of little surprises selected to make an ordinary day feel worth celebrating.",
+      "price": 1699,
+      "old_price": 1999,
+      "rating": 4.9,
+      "reviews": 120,
+      "badge": "Bestseller",
+      "image": "https://images.unsplash.com/photo-1607083206968-13611e3d76db?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "instant-memory-camera",
+      "name": "Instant Memory Camera",
+      "category": "Memory maker",
+      "description": "Capture and print spontaneous moments instantly with a camera made for celebrations and adventures.",
+      "price": 4299,
+      "old_price": 4799,
+      "rating": 4.9,
+      "reviews": 120,
+      "badge": "Trending",
+      "image": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=800&q=85"
+    },
+    {
+      "id": "sky-blue-journal",
+      "name": "Sky Blue Journal",
+      "category": "Thoughtful stationery",
+      "description": "A refined journal for notes, plans, and memories, finished with smooth pages and a calming blue cover.",
+      "price": 749,
+      "old_price": 899,
+      "rating": 4.9,
+      "reviews": 120,
+      "badge": "New arrival",
+      "image": "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=800&q=85"
+    }
+  ],
+  "frame_collections": {
+    "birthday": {
+      "title": "Birthday frames",
+      "description": "Joyful layouts designed for candles, laughter, and the moments that made this year theirs."
+    },
+    "anniversary": {
+      "title": "Anniversary frames",
+      "description": "Romantic compositions for the quiet promises, shared adventures, and years worth celebrating."
+    },
+    "for-her": {
+      "title": "Frames for her",
+      "description": "Elegant floral and editorial frames designed around her favorite memories."
+    },
+    "for-him": {
+      "title": "Frames for him",
+      "description": "Modern, refined frames for milestones, passions, and the moments he returns to."
+    },
+    "kids": {
+      "title": "Frames for little stories",
+      "description": "Playful frames for firsts, funny faces, growing days, and everyday magic."
+    },
+    "home-living": {
+      "title": "Frames for home",
+      "description": "Timeless designs that turn personal photographs into considered pieces for the home."
+    },
+    "corporate": {
+      "title": "Corporate frames",
+      "description": "Polished frames for teams, milestones, partnerships, and work worth remembering."
+    },
+    "family": {
+      "title": "Family combo frames",
+      "description": "Multi-photo layouts for family portraits, growing years, reunions, and the people who make home feel like home."
+    },
+    "friends": {
+      "title": "Friends combo frames",
+      "description": "Playful collage frames for trips, celebrations, candid memories, and friendships worth displaying."
+    },
+    "events": {
+      "title": "Special event combo frames",
+      "description": "Curated multi-photo arrangements for weddings, graduations, festivals, housewarmings, and life’s milestone events."
+    }
+  },
+  "frames": [
+    {
+      "id": "birthday-confetti",
+      "collection": "birthday",
+      "collection_title": "Birthday frames",
+      "name": "The Confetti Edit",
+      "finish": "Coral celebration",
+      "orientation": "Portrait",
+      "type": "confetti",
+      "photo_count": 1
+    },
+    {
+      "id": "birthday-candle",
+      "collection": "birthday",
+      "collection_title": "Birthday frames",
+      "name": "Make a Wish",
+      "finish": "Candlelight gold",
+      "orientation": "Portrait",
+      "type": "candle",
+      "photo_count": 1
+    },
+    {
+      "id": "birthday-polaroid",
+      "collection": "birthday",
+      "collection_title": "Birthday frames",
+      "name": "Best Year Yet",
+      "finish": "Instant ivory",
+      "orientation": "Square",
+      "type": "polaroid",
+      "photo_count": 1
+    },
+    {
+      "id": "birthday-number",
+      "collection": "birthday",
+      "collection_title": "Birthday frames",
+      "name": "Milestone No. 01",
+      "finish": "Modern tangerine",
+      "orientation": "Portrait",
+      "type": "milestone",
+      "photo_count": 1
+    },
+    {
+      "id": "birthday-ribbon",
+      "collection": "birthday",
+      "collection_title": "Birthday frames",
+      "name": "Wrapped in Joy",
+      "finish": "Signature coral",
+      "orientation": "Landscape",
+      "type": "ribbon",
+      "photo_count": 1
+    },
+    {
+      "id": "birthday-stars",
+      "collection": "birthday",
+      "collection_title": "Birthday frames",
+      "name": "Another Trip Around",
+      "finish": "Midnight sparkle",
+      "orientation": "Square",
+      "type": "stars",
+      "photo_count": 1
+    },
+    {
+      "id": "anniversary-heart",
+      "collection": "anniversary",
+      "collection_title": "Anniversary frames",
+      "name": "Still, Always",
+      "finish": "Blush velvet",
+      "orientation": "Portrait",
+      "type": "heart",
+      "photo_count": 1
+    },
+    {
+      "id": "anniversary-vows",
+      "collection": "anniversary",
+      "collection_title": "Anniversary frames",
+      "name": "The Vow",
+      "finish": "Pearl & champagne",
+      "orientation": "Portrait",
+      "type": "vows",
+      "photo_count": 1
+    },
+    {
+      "id": "anniversary-infinity",
+      "collection": "anniversary",
+      "collection_title": "Anniversary frames",
+      "name": "Infinite Chapters",
+      "finish": "Rose gold",
+      "orientation": "Landscape",
+      "type": "infinity",
+      "photo_count": 1
+    },
+    {
+      "id": "anniversary-double",
+      "collection": "anniversary",
+      "collection_title": "Anniversary frames",
+      "name": "Then & Now",
+      "finish": "Natural oak",
+      "orientation": "Landscape",
+      "type": "double",
+      "photo_count": 2
+    },
+    {
+      "id": "anniversary-arch",
+      "collection": "anniversary",
+      "collection_title": "Anniversary frames",
+      "name": "Our Quiet Forever",
+      "finish": "Warm alabaster",
+      "orientation": "Portrait",
+      "type": "arch",
+      "photo_count": 1
+    },
+    {
+      "id": "anniversary-timeline",
+      "collection": "anniversary",
+      "collection_title": "Anniversary frames",
+      "name": "Years Between Us",
+      "finish": "Deep merlot",
+      "orientation": "Landscape",
+      "type": "timeline",
+      "photo_count": 1
+    },
+    {
+      "id": "her-botanical",
+      "collection": "for-her",
+      "collection_title": "Frames for her",
+      "name": "Pressed Petals",
+      "finish": "Botanical cream",
+      "orientation": "Square",
+      "type": "botanical",
+      "photo_count": 1
+    },
+    {
+      "id": "her-floral",
+      "collection": "for-her",
+      "collection_title": "Frames for her",
+      "name": "The Bloom",
+      "finish": "Rosewater silk",
+      "orientation": "Portrait",
+      "type": "floral",
+      "photo_count": 1
+    },
+    {
+      "id": "her-editorial",
+      "collection": "for-her",
+      "collection_title": "Frames for her",
+      "name": "Her Story, No. 01",
+      "finish": "Plum & linen",
+      "orientation": "Portrait",
+      "type": "editorial",
+      "photo_count": 1
+    },
+    {
+      "id": "her-halo",
+      "collection": "for-her",
+      "collection_title": "Frames for her",
+      "name": "Softly Radiant",
+      "finish": "Pearl blush",
+      "orientation": "Square",
+      "type": "halo",
+      "photo_count": 1
+    },
+    {
+      "id": "her-letter",
+      "collection": "for-her",
+      "collection_title": "Frames for her",
+      "name": "A Letter to Her",
+      "finish": "Handmade paper",
+      "orientation": "Portrait",
+      "type": "letter",
+      "photo_count": 1
+    },
+    {
+      "id": "her-gallery",
+      "collection": "for-her",
+      "collection_title": "Frames for her",
+      "name": "The Muse Gallery",
+      "finish": "Museum ivory",
+      "orientation": "Portrait",
+      "type": "gallery",
+      "photo_count": 1
+    },
+    {
+      "id": "him-bold",
+      "collection": "for-him",
+      "collection_title": "Frames for him",
+      "name": "The Bold Line",
+      "finish": "Graphite & brass",
+      "orientation": "Portrait",
+      "type": "bold",
+      "photo_count": 1
+    },
+    {
+      "id": "him-adventure",
+      "collection": "for-him",
+      "collection_title": "Frames for him",
+      "name": "Miles & Moments",
+      "finish": "Expedition walnut",
+      "orientation": "Landscape",
+      "type": "adventure",
+      "photo_count": 1
+    },
+    {
+      "id": "him-classic",
+      "collection": "for-him",
+      "collection_title": "Frames for him",
+      "name": "Modern Gentleman",
+      "finish": "Midnight plum",
+      "orientation": "Portrait",
+      "type": "classic",
+      "photo_count": 1
+    },
+    {
+      "id": "him-vinyl",
+      "collection": "for-him",
+      "collection_title": "Frames for him",
+      "name": "The Soundtrack",
+      "finish": "Black lacquer",
+      "orientation": "Square",
+      "type": "vinyl",
+      "photo_count": 1
+    },
+    {
+      "id": "him-grid",
+      "collection": "for-him",
+      "collection_title": "Frames for him",
+      "name": "The Four Stories",
+      "finish": "Architectural grey",
+      "orientation": "Square",
+      "type": "grid",
+      "photo_count": 1
+    },
+    {
+      "id": "him-minimal",
+      "collection": "for-him",
+      "collection_title": "Frames for him",
+      "name": "Simply His",
+      "finish": "Brushed stone",
+      "orientation": "Landscape",
+      "type": "minimal",
+      "photo_count": 1
+    },
+    {
+      "id": "kids-rainbow",
+      "collection": "kids",
+      "collection_title": "Frames for little stories",
+      "name": "Over the Rainbow",
+      "finish": "Pastel sky",
+      "orientation": "Portrait",
+      "type": "rainbow",
+      "photo_count": 1
+    },
+    {
+      "id": "kids-storybook",
+      "collection": "kids",
+      "collection_title": "Frames for little stories",
+      "name": "Once Upon a Today",
+      "finish": "Picture-book blue",
+      "orientation": "Portrait",
+      "type": "storybook",
+      "photo_count": 1
+    },
+    {
+      "id": "kids-doodle",
+      "collection": "kids",
+      "collection_title": "Frames for little stories",
+      "name": "Little Artist",
+      "finish": "Crayon bright",
+      "orientation": "Square",
+      "type": "doodle",
+      "photo_count": 1
+    },
+    {
+      "id": "kids-stars",
+      "collection": "kids",
+      "collection_title": "Frames for little stories",
+      "name": "Dream Big",
+      "finish": "Moonlight lilac",
+      "orientation": "Square",
+      "type": "stars",
+      "photo_count": 1
+    },
+    {
+      "id": "kids-blocks",
+      "collection": "kids",
+      "collection_title": "Frames for little stories",
+      "name": "Growing Up",
+      "finish": "Playroom color",
+      "orientation": "Landscape",
+      "type": "blocks",
+      "photo_count": 1
+    },
+    {
+      "id": "kids-cloud",
+      "collection": "kids",
+      "collection_title": "Frames for little stories",
+      "name": "Cloud Nine",
+      "finish": "Softest blue",
+      "orientation": "Landscape",
+      "type": "cloud",
+      "photo_count": 1
+    },
+    {
+      "id": "home-linen",
+      "collection": "home-living",
+      "collection_title": "Frames for home",
+      "name": "The Linen Gallery",
+      "finish": "Natural flax",
+      "orientation": "Portrait",
+      "type": "linen",
+      "photo_count": 1
+    },
+    {
+      "id": "home-triptych",
+      "collection": "home-living",
+      "collection_title": "Frames for home",
+      "name": "Three Quiet Moments",
+      "finish": "Light oak",
+      "orientation": "Landscape",
+      "type": "triptych",
+      "photo_count": 1
+    },
+    {
+      "id": "home-floating",
+      "collection": "home-living",
+      "collection_title": "Frames for home",
+      "name": "The Floating Print",
+      "finish": "Clear acrylic",
+      "orientation": "Square",
+      "type": "floating",
+      "photo_count": 1
+    },
+    {
+      "id": "home-arch",
+      "collection": "home-living",
+      "collection_title": "Frames for home",
+      "name": "Sculpted Memory",
+      "finish": "Travertine stone",
+      "orientation": "Portrait",
+      "type": "arch",
+      "photo_count": 1
+    },
+    {
+      "id": "home-panoramic",
+      "collection": "home-living",
+      "collection_title": "Frames for home",
+      "name": "The Long View",
+      "finish": "Smoked walnut",
+      "orientation": "Landscape",
+      "type": "panoramic",
+      "photo_count": 1
+    },
+    {
+      "id": "home-gallery",
+      "collection": "home-living",
+      "collection_title": "Frames for home",
+      "name": "Curator’s Choice",
+      "finish": "Gallery white",
+      "orientation": "Portrait",
+      "type": "gallery",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-executive",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "The Executive",
+      "finish": "Navy & brass",
+      "orientation": "Portrait",
+      "type": "executive",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-milestone",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "Milestone Award",
+      "finish": "Achievement gold",
+      "orientation": "Portrait",
+      "type": "milestone",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-laurel",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "Laurel Distinction",
+      "finish": "Sage & antique gold",
+      "orientation": "Portrait",
+      "type": "botanical",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-celebration",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "Excellence Celebrated",
+      "finish": "Midnight celebration",
+      "orientation": "Square",
+      "type": "confetti",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-team",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "The Team Edition",
+      "finish": "Brand-ready white",
+      "orientation": "Landscape",
+      "type": "team",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-certificate",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "Recognition",
+      "finish": "Formal walnut",
+      "orientation": "Landscape",
+      "type": "certificate",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-grid",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "People of Purpose",
+      "finish": "Slate grey",
+      "orientation": "Square",
+      "type": "grid",
+      "photo_count": 1
+    },
+    {
+      "id": "corporate-minimal",
+      "collection": "corporate",
+      "collection_title": "Corporate frames",
+      "name": "Partnership",
+      "finish": "Brushed silver",
+      "orientation": "Landscape",
+      "type": "minimal",
+      "photo_count": 1
+    },
+    {
+      "id": "family-four-stories",
+      "collection": "family",
+      "collection_title": "Family combo frames",
+      "name": "Our Four Stories",
+      "finish": "Warm natural oak",
+      "orientation": "Square",
+      "type": "grid",
+      "photo_count": 4
+    },
+    {
+      "id": "family-generations",
+      "collection": "family",
+      "collection_title": "Family combo frames",
+      "name": "Generations Together",
+      "finish": "Heritage walnut",
+      "orientation": "Landscape",
+      "type": "triptych",
+      "photo_count": 3
+    },
+    {
+      "id": "family-then-now",
+      "collection": "family",
+      "collection_title": "Family combo frames",
+      "name": "Then, Now & Always",
+      "finish": "Soft linen",
+      "orientation": "Landscape",
+      "type": "timeline",
+      "photo_count": 5
+    },
+    {
+      "id": "family-tree",
+      "collection": "family",
+      "collection_title": "Family combo frames",
+      "name": "The Family Gallery",
+      "finish": "Museum ivory",
+      "orientation": "Portrait",
+      "type": "gallery",
+      "photo_count": 6
+    },
+    {
+      "id": "family-duet",
+      "collection": "family",
+      "collection_title": "Family combo frames",
+      "name": "Two Generations",
+      "finish": "Honey oak",
+      "orientation": "Landscape",
+      "type": "double",
+      "photo_count": 2
+    },
+    {
+      "id": "family-home",
+      "collection": "family",
+      "collection_title": "Family combo frames",
+      "name": "Home Is Us",
+      "finish": "Warm terracotta",
+      "orientation": "Square",
+      "type": "blocks",
+      "photo_count": 4
+    },
+    {
+      "id": "friends-squad",
+      "collection": "friends",
+      "collection_title": "Friends combo frames",
+      "name": "The Squad Edit",
+      "finish": "Ocean blue",
+      "orientation": "Square",
+      "type": "grid",
+      "photo_count": 4
+    },
+    {
+      "id": "friends-roadtrip",
+      "collection": "friends",
+      "collection_title": "Friends combo frames",
+      "name": "Miles of Memories",
+      "finish": "Adventure walnut",
+      "orientation": "Landscape",
+      "type": "triptych",
+      "photo_count": 3
+    },
+    {
+      "id": "friends-polaroids",
+      "collection": "friends",
+      "collection_title": "Friends combo frames",
+      "name": "Best Days Together",
+      "finish": "Instant ivory",
+      "orientation": "Portrait",
+      "type": "polaroid",
+      "photo_count": 5
+    },
+    {
+      "id": "friends-laughter",
+      "collection": "friends",
+      "collection_title": "Friends combo frames",
+      "name": "The Laughter Wall",
+      "finish": "Gallery white",
+      "orientation": "Portrait",
+      "type": "gallery",
+      "photo_count": 6
+    },
+    {
+      "id": "friends-duo",
+      "collection": "friends",
+      "collection_title": "Friends combo frames",
+      "name": "Partners in Everything",
+      "finish": "Midnight blue",
+      "orientation": "Landscape",
+      "type": "double",
+      "photo_count": 2
+    },
+    {
+      "id": "friends-confetti",
+      "collection": "friends",
+      "collection_title": "Friends combo frames",
+      "name": "Our Celebration Reel",
+      "finish": "Festival coral",
+      "orientation": "Square",
+      "type": "confetti",
+      "photo_count": 4
+    },
+    {
+      "id": "events-wedding",
+      "collection": "events",
+      "collection_title": "Special event combo frames",
+      "name": "The Wedding Story",
+      "finish": "Champagne pearl",
+      "orientation": "Portrait",
+      "type": "gallery",
+      "photo_count": 6
+    },
+    {
+      "id": "events-graduation",
+      "collection": "events",
+      "collection_title": "Special event combo frames",
+      "name": "The Graduation Edit",
+      "finish": "Navy & gold",
+      "orientation": "Square",
+      "type": "grid",
+      "photo_count": 4
+    },
+    {
+      "id": "events-festival",
+      "collection": "events",
+      "collection_title": "Special event combo frames",
+      "name": "Festival of Us",
+      "finish": "Marigold celebration",
+      "orientation": "Square",
+      "type": "confetti",
+      "photo_count": 5
+    },
+    {
+      "id": "events-housewarming",
+      "collection": "events",
+      "collection_title": "Special event combo frames",
+      "name": "A New Beginning",
+      "finish": "Natural ash",
+      "orientation": "Landscape",
+      "type": "triptych",
+      "photo_count": 3
+    },
+    {
+      "id": "events-milestones",
+      "collection": "events",
+      "collection_title": "Special event combo frames",
+      "name": "Milestone Timeline",
+      "finish": "Plum & brass",
+      "orientation": "Landscape",
+      "type": "timeline",
+      "photo_count": 5
+    },
+    {
+      "id": "events-highlight",
+      "collection": "events",
+      "collection_title": "Special event combo frames",
+      "name": "Celebration Highlights",
+      "finish": "Rose gold",
+      "orientation": "Landscape",
+      "type": "double",
+      "photo_count": 2
+    }
+  ]
+}
