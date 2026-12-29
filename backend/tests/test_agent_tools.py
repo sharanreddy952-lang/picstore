@@ -1,14 +1,29 @@
 import json
 
 import pytest
+from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import ToolException
 
 from backend import orders
+from backend.catalog import load
 from backend.agent import tools as T
 from backend.agent.turns import extract_turn
+from backend.main import app
 
 CFG = {"configurable": {"thread_id": "web:test-session"}}
+
+
+def test_product_catalog_routes_use_checkout_catalog():
+    client = TestClient(app)
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    products = response.json()
+    assert [item["id"] for item in products] == load()["collection_product_ids"]
+    product = next(item for item in products if item["id"] == "forever-rose-message")
+    assert client.get(f"/api/products/{product['id']}").json() == product
+    assert client.get("/api/products/celestial-memory-lamp").status_code == 200
+    assert client.get("/api/products/no-such-product").status_code == 404
 
 
 def run(tool, args=None, config=None):

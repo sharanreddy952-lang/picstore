@@ -16,6 +16,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .catalog import router as catalog_router
 from .config import get_settings, production_problems
 from .db import connect, init_db, postgres_conninfo
 from .design_previews import router as designs_router
@@ -162,6 +163,7 @@ def readyz(request: Request):
     return JSONResponse(body, status_code=200 if not problems else 503)
 
 
+app.include_router(catalog_router)
 app.include_router(payments_router)
 app.include_router(uploads_router)
 app.include_router(admin_router)

@@ -12,6 +12,24 @@
     "Loved special"
   ],
   "frame_price": 1499,
+  "collection_product_ids": [
+    "our-story-photo-frame-set",
+    "little-luxuries-hamper",
+    "forever-rose-message",
+    "executive-name-wallet",
+    "secret-heart-photo-keychain",
+    "drive-safe-keychain",
+    "enchanted-moon-lamp",
+    "couple-line-art-lamp",
+    "heart-shape-pearl-keepsake",
+    "little-dragon-keychain",
+    "engraved-heart-plaque",
+    "timeless-portrait-frame",
+    "personalized-music-plaque",
+    "mini-rider-collectible",
+    "memory-lane-double-frame",
+    "crystal-memory-globe"
+  ],
   "products": [
     {
       "id": "our-story-photo-frame-set",

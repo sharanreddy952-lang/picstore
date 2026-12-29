@@ -96,6 +96,7 @@ After uploading photos on a product or frame page, browse **50 design styles**, 
 Use the category counts and search box to find a style. **Generated images** filters to completed AI results
 so you can preview and download them together. Downloads are for generated PNGs only, not instant templates.
 The instant style references are browser-rendered mockups using the original photos; portrait references use photo filters.
+When more photos are uploaded than a template has slots, its instant preview combines them in a grid.
 These instant style references approximate the art direction; generate an image to see the actual AI artwork.
 Click a preview or **Select & checkout** to add the selected design and open checkout immediately.
 Uploads must finish first; product pages still require both photos. No order or payment is submitted automatically.
@@ -121,6 +122,7 @@ Never put an API key in frontend code or a committed example file.
 Click **Analyze my photos with AI** to consent to sending up to the first three uploaded photos to OpenAI.
 The backend strips metadata and resizes these copies to at most 1024 pixels per side; the originals stay unchanged.
 AI suggests 3-5 templates with reasons. Without a configured key, templates still work and the AI button explains why it is unavailable.
+OpenAI credential, model access, quota and timeout errors are reported separately; `ai_available` alone does not verify provider access.
 Failures are shown explicitly; ordinary templates are never presented as AI recommendations.
 The endpoint accepts only unclaimed, non-deleted uploads, allows 10 requests per IP per 10 minutes,
 and shares the assistant's `AGENT_DAILY_TURN_CAP` budget.
@@ -142,10 +144,11 @@ The image model must support OpenAI's Images Edit API and be enabled for your AP
 API billing and, where required, organization verification are separate from a ChatGPT subscription.
 Install `requirements.txt` and restart the API after changing settings.
 
-Click **Generate AI image (paid)** on an individual design to send up to three resized, metadata-stripped
+Click **Generate AI image (paid)** on an individual design to send all uploaded photos (up to six) as resized, metadata-stripped
 photos to OpenAI. Before generating, choose the image size, background, frame (not used for mugs), number of
 images (1-10) and optional extra instructions (500 characters). Defaults: one 1024x1024 PNG, automatic
 background and frame, no extra instructions, `low` quality. Custom sizes need a GPT Image 2.5/2.6 model.
+With multiple photos, generation requests one combined design using every uploaded photo; results may vary.
 Each style has its own art direction: portrait styles request their named artistic medium,
 while frames, collages, canvases and mugs request their specific product mockup. Faces and details may change; results are not guaranteed
 to be print-ready or purchasable. The original uploads and cart stay unchanged.

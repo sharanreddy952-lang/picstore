@@ -49,6 +49,7 @@ writeFileSync(
   JSON.stringify({
     categories: collectionCategories,
     frame_price: 1499,
+    collection_product_ids: collectionProducts.map((product) => slug(product.name)),
     products: [...byId.values()],
     frame_collections: Object.fromEntries(
       Object.entries(frameCollections).map(([k, v]) => [k, { title: v.title, description: v.description }]),

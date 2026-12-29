@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
-from openai import APIConnectionError
+from openai import APIConnectionError, AuthenticationError, BadRequestError, RateLimitError
 from PIL import Image
 
 from backend import design_previews as designs, orders, ratelimit, uploads
@@ -212,6 +212,19 @@ def test_provider_connection_error_is_explicit(client, monkeypatch):
     mock_provider(monkeypatch, error=APIConnectionError(request=httpx.Request("POST", "https://example.com")))
     response = client.post("/api/design-previews/recommendations", json={"upload_ids": [save_photo()], "consent": True})
     assert response.status_code == 502
+
+
+@pytest.mark.parametrize(("error_type", "upstream_status", "status", "message"), [
+    (AuthenticationError, 401, 503, "API key"),
+    (RateLimitError, 429, 503, "quota"),
+    (BadRequestError, 400, 502, "AGENT_MODEL"),
+])
+def test_provider_errors_explain_how_to_resolve_them(client, monkeypatch, error_type, upstream_status, status, message):
+    upstream = httpx.Response(upstream_status, request=httpx.Request("POST", "https://example.com"))
+    mock_provider(monkeypatch, error=error_type("provider error", response=upstream, body=None))
+    response = client.post("/api/design-previews/recommendations", json={"upload_ids": [save_photo()], "consent": True})
+    assert response.status_code == status
+    assert message in response.json()["detail"]
 
 
 def test_daily_cap_prevents_provider_call(client, monkeypatch):

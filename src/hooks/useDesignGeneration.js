@@ -32,7 +32,7 @@ export default function useDesignGeneration(uploadIds, uploadsReady) {
     setGeneratingId(templateId)
     setGenerationError('')
     try {
-      const result = await generateDesign(uploadIds.slice(0, 3), templateId, options, { signal: controller.signal })
+      const result = await generateDesign(uploadIds, templateId, options, { signal: controller.signal })
       if (!controller.signal.aborted) {
         setGenerated((current) => ({ ...current, [templateId]: { ...result, image_data_url: result.images[0] } }))
       }

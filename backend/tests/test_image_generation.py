@@ -40,9 +40,9 @@ def client(monkeypatch):
     ratelimit._hits.clear()
 
 
-def photo():
+def photo(color=(100, 150, 200)):
     output = BytesIO()
-    Image.new("RGB", (160, 120), (100, 150, 200)).save(output, "JPEG")
+    Image.new("RGB", (160, 120), color).save(output, "JPEG")
     return uploads.save_upload(output.getvalue(), "synthetic.jpg")["id"]
 
 
@@ -105,7 +105,7 @@ def test_catalog_exposes_only_availability_not_credentials(client, monkeypatch):
 @pytest.mark.parametrize("changes", [
     {"consent": False}, {"consent": None}, {"template_id": "arbitrary-prompt"},
     {"upload_ids": []}, {"upload_ids": ["one", "one"]},
-    {"upload_ids": ["one", "two", "three", "four"]},
+    {"upload_ids": ["one", "two", "three", "four", "five", "six", "seven"]},
 ])
 def test_generation_rejects_invalid_input_without_paid_call(client, monkeypatch, changes):
     edit, _ = mock_editor(monkeypatch)
@@ -184,6 +184,24 @@ def test_chosen_options_reach_the_provider(client, monkeypatch):
         assert text in args["prompt"]
     assert budget._image_daily["images"] == 2
     assert "gold frame" not in designs.generation_prompt("mug-classic", frame="gold")
+
+
+@pytest.mark.parametrize("photo_count", [2, 4, 6])
+def test_multiple_photos_are_requested_in_one_generated_design(client, monkeypatch, photo_count):
+    edit, _ = mock_editor(monkeypatch)
+    colors = [(20 + 35 * i, 80, 120) for i in range(photo_count)]
+    upload_ids = [photo(color) for color in colors]
+    response = client.post("/api/design-previews/generate", json={
+        "upload_ids": upload_ids, "template_id": "frame-classic", "consent": True,
+    })
+    assert response.status_code == 200
+    images = edit.await_args.kwargs["image"]
+    assert len(images) == photo_count
+    for image, expected in zip(images, colors):
+        with Image.open(BytesIO(image[1])) as decoded:
+            assert all(abs(actual - wanted) <= 3 for actual, wanted in zip(decoded.getpixel((0, 0)), expected))
+    assert f"Combine all {photo_count} supplied photos" in edit.await_args.kwargs["prompt"]
+    assert "Do not omit any photo" in edit.await_args.kwargs["prompt"]
 
 
 @pytest.mark.parametrize("changes", [

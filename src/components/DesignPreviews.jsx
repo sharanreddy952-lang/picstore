@@ -4,13 +4,18 @@ import { createOrderPreview, getDesignTemplates, recommendDesigns } from '../ser
 import './DesignPreviews.css'
 
 export function TemplateVisual({ template, photos }) {
-  const count = template.photo_count ?? 1
+  const count = Math.max(template.photo_count ?? 1, photos.length)
+  const combo = photos.length > (template.photo_count ?? 1)
+  const columns = count === 2 || count === 4 ? 2 : 3
   const family = template.id.split('-')[0]
   return (
     <div className={`design-preview-stage design-family-${family} design-${template.id}`}>
       <div className="design-preview-object">
-        <div className="design-preview-images">
-          {Array.from({ length: count }, (_, index) => (
+        <div
+          className={`design-preview-images${combo ? ' is-photo-combo' : ''}`}
+          style={combo ? { gridTemplate: `repeat(${Math.ceil(count / columns)}, minmax(0, 1fr)) / repeat(${columns}, minmax(0, 1fr))` } : undefined}
+        >
+          {photos.length > 0 && Array.from({ length: count }, (_, index) => (
             <img key={index} src={photos[index % photos.length]} loading="lazy" alt={`${template.name} photo ${index + 1}`} />
           ))}
         </div>
@@ -51,6 +56,14 @@ export default function DesignPreviews({ photos, uploadIds, uploadsReady, genera
     requestRef.current?.abort()
     if (selectionRef.current) selectionRef.current.cancelled = true
   }, [])
+
+  const photoKey = uploadIds.join(',')
+  useEffect(() => {
+    requestRef.current?.abort()
+    setRecommendations([])
+    setAiError('')
+    setAnalyzing(false)
+  }, [photoKey])
 
   const selectDesign = async (template) => {
     if (selectionRef.current || !selectionReady || generatingId) return
@@ -122,7 +135,7 @@ export default function DesignPreviews({ photos, uploadIds, uploadsReady, genera
           <div className="design-preview-ai design-preview-generation">
             <strong>Create a genuinely new image with OpenAI</strong>
             <p>
-              Use Generate AI image on a design below. Each click sends up to the first 3 uploaded photos
+              Use Generate AI image on a design below. Each click sends all uploaded photos (up to 6)
               to OpenAI and incurs API charges. Nothing is sent to OpenAI automatically.
               Faces and details may change; results are not guaranteed to be print-ready.
             </p>
@@ -173,8 +186,8 @@ export default function DesignPreviews({ photos, uploadIds, uploadsReady, genera
             <div>
               <strong>Let AI find your best match</strong>
               <p>
-                Clicking below sends up to the first 3 uploaded                 photos to OpenAI for visual analysis.
-                                Nothing is sent to OpenAI automatically.
+                Clicking below sends up to the first 3 uploaded photos to OpenAI for visual analysis.
+                Nothing is sent to OpenAI automatically.
               </p>
               {!catalog.ai_available && (
                 <p role="status">AI recommendations are unavailable. Configure OPENAI_API_KEY on the server and install the backend requirements. You can still compare all templates.</p>

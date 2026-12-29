@@ -8,9 +8,10 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import HTTPException
+from fastapi import APIRouter, HTTPException
 
 CATALOG_PATH = Path(__file__).resolve().parent / "catalog.json"
+router = APIRouter()
 
 
 def slugify(value: str) -> str:
@@ -32,6 +33,19 @@ def products_by_id() -> dict[str, dict]:
 @lru_cache
 def frames_by_id() -> dict[str, dict]:
     return {f["id"]: f for f in load()["frames"]}
+
+
+@router.get("/api/products")
+def list_products():
+    return [products_by_id()[product_id] for product_id in load()["collection_product_ids"]]
+
+
+@router.get("/api/products/{product_id}")
+def get_product(product_id: str):
+    product = products_by_id().get(product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
 
 
 def resolve_item(cart_id: str, item_id: str) -> dict:

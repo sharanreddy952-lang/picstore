@@ -165,9 +165,13 @@ export default function FramesPage() {
   }, [selectedFrame, visibleFrames])
 
   const handleUpload = async (event) => {
-    const files = Array.from(event.target.files || []).slice(0, 6)
+    const files = Array.from(event.target.files || [])
     event.target.value = ''
     if (files.length === 0) return
+    if (files.length > 6) {
+      setUploadError('Choose up to 6 photos. No new photos were uploaded.')
+      return
+    }
     uploadedPhotos.forEach((photo) => URL.revokeObjectURL(photo))
     setUploadedPhotos(files.map((file) => URL.createObjectURL(file)))
     setFileNames(files.map((file) => file.name))
