@@ -173,11 +173,11 @@ export default function DesignPreviews({ photos, uploadIds, uploadsReady, genera
             <div>
               <strong>Let AI find your best match</strong>
               <p>
-                Clicking below sends up to the first 3 uploaded photos to Anthropic for visual analysis.
-                Nothing is sent to Anthropic automatically.
+                Clicking below sends up to the first 3 uploaded                 photos to OpenAI for visual analysis.
+                                Nothing is sent to OpenAI automatically.
               </p>
               {!catalog.ai_available && (
-                <p role="status">AI recommendations are unavailable. Configure ANTHROPIC_API_KEY on the server and install the backend requirements. You can still compare all templates.</p>
+                <p role="status">AI recommendations are unavailable. Configure OPENAI_API_KEY on the server and install the backend requirements. You can still compare all templates.</p>
               )}
               {catalog.ai_available && !uploadsReady && <p role="status">Finish uploading your photos to enable AI recommendations.</p>}
               <button
@@ -189,7 +189,7 @@ export default function DesignPreviews({ photos, uploadIds, uploadsReady, genera
               </button>
             </div>
           </div>
-          {analyzing && <p role="status">Anthropic is comparing your photos with the design templates...</p>}
+          {analyzing && <p role="status">OpenAI is comparing your photos with the design templates...</p>}
           {aiError && <p className="design-preview-error" role="alert">{aiError}</p>}
           {recommendations.length > 0 && (
             <p className="design-preview-success" role="status">AI picked {recommendations.length} designs for your photos. Recommended designs appear first.</p>

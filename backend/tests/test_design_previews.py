@@ -1,4 +1,5 @@
 import base64
+import json
 from collections import Counter
 from io import BytesIO
 from types import SimpleNamespace
@@ -7,9 +8,9 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from anthropic import APIConnectionError
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
+from openai import APIConnectionError
 from PIL import Image
 
 from backend import design_previews as designs, orders, ratelimit, uploads
@@ -21,7 +22,7 @@ from backend.storage import get_storage
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-real-key")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-not-a-real-key")
     get_settings.cache_clear()
     ratelimit._hits.clear()
     monkeypatch.setitem(budget._daily, "turns", 0)
@@ -55,12 +56,13 @@ def recommendations():
 
 def mock_provider(monkeypatch, response=None, error=None):
     create = AsyncMock(
-        return_value=SimpleNamespace(content=[
-            SimpleNamespace(type="tool_use", name="recommend_designs", input=response or recommendations()),
+        return_value=SimpleNamespace(output=[
+            SimpleNamespace(type="function_call", name="recommend_designs",
+                            arguments=json.dumps(response or recommendations())),
         ]),
         side_effect=error,
     )
-    provider = SimpleNamespace(messages=SimpleNamespace(create=create))
+    provider = SimpleNamespace(responses=SimpleNamespace(create=create))
 
     class Client:
         def __init__(self, **kwargs):
@@ -72,7 +74,7 @@ def mock_provider(monkeypatch, response=None, error=None):
         async def __aexit__(self, *args):
             pass
 
-    monkeypatch.setattr("anthropic.AsyncAnthropic", Client)
+    monkeypatch.setattr("openai.AsyncOpenAI", Client)
     return create
 
 
@@ -97,7 +99,8 @@ def test_catalog_has_all_five_design_types_and_unique_ids(client):
 
 
 def test_no_key_keeps_templates_available_but_disables_analysis(client, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("OPEN_AI_KEY", "")
     get_settings.cache_clear()
     assert client.get("/api/design-previews").json()["ai_available"] is False
     response = client.post("/api/design-previews/recommendations", json={"upload_ids": [save_photo()], "consent": True})
@@ -127,8 +130,9 @@ def test_analysis_requires_consent_and_one_to_three_distinct_photos(client, body
 def test_preparation_resizes_and_strips_metadata():
     blocks = designs.prepare_images([save_photo(image_bytes((1800, 1200)))])
     assert len(blocks) == 1
-    assert blocks[0]["source"]["media_type"] == "image/jpeg"
-    with Image.open(BytesIO(base64.b64decode(blocks[0]["source"]["data"]))) as image:
+    media_type, data = blocks[0]["image_url"].split(",", 1)
+    assert media_type == "data:image/jpeg;base64"
+    with Image.open(BytesIO(base64.b64decode(data))) as image:
         assert image.size == (1024, 683)
         assert not image.getexif()
 
@@ -186,8 +190,8 @@ def test_ai_recommendations_use_images_and_do_not_change_original(client, monkey
     response = client.post("/api/design-previews/recommendations", json={"upload_ids": ids, "consent": True})
     assert response.status_code == 200
     assert response.json() == recommendations()
-    content = create.await_args.kwargs["messages"][0]["content"]
-    assert sum(block["type"] == "image" for block in content) == 2
+    content = create.await_args.kwargs["input"][0]["content"]
+    assert sum(block["type"] == "input_image" for block in content) == 2
     assert get_storage().get(orders.get_upload(ids[0])["storage_key"]) == original
     assert budget._daily["turns"] == 1
 

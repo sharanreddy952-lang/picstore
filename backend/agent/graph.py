@@ -5,10 +5,10 @@ import asyncio
 import json
 import logging
 
-from langchain.chat_models import init_chat_model
 from langchain_core.messages import AIMessage, SystemMessage, ToolMessage, trim_messages
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import ToolException
+from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, MessagesState, StateGraph
 
 from ..config import get_settings
@@ -21,8 +21,12 @@ log = logging.getLogger("wraply.agent")
 def build_agent(checkpointer):
     s = get_settings()
     by_name = {t.name: t for t in ALL_TOOLS}
-    model = init_chat_model(
-        s.agent_model, temperature=s.agent_temperature, max_retries=3, timeout=45, max_tokens=s.agent_max_tokens
+    # Nothing is stored at OpenAI, so reasoning has to travel with the history (encrypted) between tool calls.
+    reasoning = {"reasoning": {"effort": "low"}, "include": ["reasoning.encrypted_content"]}
+    model = ChatOpenAI(
+        model=s.agent_model, api_key=s.openai_api_key, max_retries=3, timeout=45,
+        max_tokens=s.agent_max_tokens, use_responses_api=True, store=False,
+        **(reasoning if s.agent_model.startswith(("gpt-5", "gpt-6")) else {}),
     ).bind_tools(ALL_TOOLS)
 
     async def call_model(state: MessagesState, config: RunnableConfig) -> dict:

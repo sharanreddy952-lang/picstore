@@ -11,7 +11,7 @@ React 19 + Vite storefront, FastAPI backend (PostgreSQL or SQLite). Deploy with 
 | **My orders** | `orders.py` (`tracking_view`) | Real status timeline per order (order number + phone verified on every lookup). Customers *request* cancellation; staff decide. |
 | **Staff API** | `routes_admin.py` | List/inspect orders, download photos, set shipped/delivered/cancelled, work queue of handoffs. |
 | **AI assistant** | `agent/` | LangGraph tool-using agent: gifts, frames, store info, order tracking, handoff to humans. It never takes payment or changes orders. |
-| **Photo design previews** | `design_previews.py`, `DesignPreviews.jsx` | Selectable frame, collage, canvas, mug and portrait styles; optional Anthropic recommendations and separately billed OpenAI image editing. Selected styles are saved with cart/order items; original photos stay unchanged. |
+| **Photo design previews** | `design_previews.py`, `DesignPreviews.jsx` | Selectable frame, collage, canvas, mug and portrait styles; optional OpenAI recommendations and separately billed OpenAI image editing. Selected styles are saved with cart/order items; original photos stay unchanged. |
 | **Operations** | `maintenance.py`, `logging_setup.py`, `main.py` | Webhook reconciliation, order expiry, upload purge, SQLite backups, JSON logs with request ids, `/healthz` `/readyz`, fail-fast production config checks, security headers, rate limits. |
 
 ```
@@ -31,7 +31,7 @@ npm install && npm run dev                              # storefront on :5173
 
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-cp backend/.env.example backend/.env                     # add Razorpay test keys (+ ANTHROPIC_API_KEY, ADMIN_TOKEN)
+cp backend/.env.example backend/.env                     # add Razorpay test keys (+ OPENAI_API_KEY, ADMIN_TOKEN)
 npm run backend                                          # API on :8000
 pytest                                                   # 44 logic tests, no network or keys needed
 ```
@@ -113,12 +113,12 @@ schemas must already include it. Older carts remain compatible.
 Existing non-gallery shopping-frame personalization and cart actions remain available.
 Generated artwork remains download-only and is not saved with server-side orders; its checkout thumbnail is a preview only.
 
-For AI recommendations, put `ANTHROPIC_API_KEY` in **`backend/.env`**, not `.env.example`,
-and set `AGENT_MODEL` to an Anthropic vision-capable model available to your account.
+For AI recommendations, put `OPENAI_API_KEY` in **`backend/.env`**, not `.env.example`,
+and set `AGENT_MODEL` to an OpenAI vision-capable model available to your account (default `gpt-6.2-sol`).
 Install `requirements.txt` and restart the API after changing the environment.
 Never put an API key in frontend code or a committed example file.
 
-Click **Analyze my photos with AI** to consent to sending up to the first three uploaded photos to Anthropic.
+Click **Analyze my photos with AI** to consent to sending up to the first three uploaded photos to OpenAI.
 The backend strips metadata and resizes these copies to at most 1024 pixels per side; the originals stay unchanged.
 AI suggests 3-5 templates with reasons. Without a configured key, templates still work and the AI button explains why it is unavailable.
 Failures are shown explicitly; ordinary templates are never presented as AI recommendations.
@@ -158,7 +158,7 @@ and is limited to 3 attempts per IP per 10 minutes, one in-flight edit per API p
 and `OPENAI_IMAGE_DAILY_CAP` images globally per day. Images from failed provider calls count toward the cap.
 Provider retries are disabled to avoid accidental duplicate paid requests.
 These limits are in-memory and reset on API restart; also configure project spending limits in OpenAI.
-The daily image budget is separate from the Anthropic assistant budget.
+The daily image budget is separate from the assistant budget.
 Generation can take several minutes; leaving the page or timing out does not guarantee cancellation or a refund.
 See the [OpenAI image editing API](https://developers.openai.com/api/reference/resources/images/methods/edit) for model and account requirements.
 

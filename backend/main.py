@@ -44,7 +44,7 @@ async def lifespan(app: FastAPI):
     get_storage()  # creates the uploads directory
     app.state.agent = None
     async with AsyncExitStack() as stack:
-        if s.anthropic_api_key:
+        if s.openai_api_key:
             # Imported lazily so payments keep working even if the AI dependencies are not installed.
             from .agent.graph import build_agent
 
@@ -87,7 +87,7 @@ async def lifespan(app: FastAPI):
             app.state.agent = build_agent(saver)
             log.info("AI assistant enabled (model=%s)", s.agent_model)
         else:
-            log.warning("ANTHROPIC_API_KEY not set: AI assistant disabled")
+            log.warning("OPENAI_API_KEY not set: AI assistant disabled")
         log.info("startup complete (env=%s)", s.env)
         yield
 

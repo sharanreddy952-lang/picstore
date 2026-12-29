@@ -37,7 +37,7 @@ class Settings:
     backup_dir: str = field(default_factory=lambda: _env("BACKUP_DIR", str(BASE_DIR / "data" / "backups")))
     backup_keep: int = field(default_factory=lambda: int(_env("BACKUP_KEEP", "14")))
     agent_daily_turn_cap: int = field(default_factory=lambda: int(_env("AGENT_DAILY_TURN_CAP", "5000")))
-    agent_max_tokens: int = field(default_factory=lambda: int(_env("AGENT_MAX_TOKENS", "800")))
+    agent_max_tokens: int = field(default_factory=lambda: int(_env("AGENT_MAX_TOKENS", "2000")))
 
     allowed_origins: list[str] = field(default_factory=lambda: [
         o.strip()
@@ -54,12 +54,10 @@ class Settings:
 
     admin_token: str = field(default_factory=lambda: _env("ADMIN_TOKEN"))  # empty = admin API disabled
 
-    agent_model: str = field(default_factory=lambda: _env("AGENT_MODEL", "anthropic:claude-haiku-5-5"))
-    agent_temperature: float = field(default_factory=lambda: float(_env("AGENT_TEMPERATURE", "0.3")))
+    agent_model: str = field(default_factory=lambda: _env("AGENT_MODEL", "gpt-6.2-sol").removeprefix("openai:"))
     agent_max_steps: int = field(default_factory=lambda: int(_env("AGENT_MAX_STEPS", "14")))
     agent_max_history: int = field(default_factory=lambda: int(_env("AGENT_MAX_HISTORY_MESSAGES", "30")))
     agent_tool_timeout: float = field(default_factory=lambda: float(_env("AGENT_TOOL_TIMEOUT", "10")))
-    anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
     openai_api_key: str = field(default_factory=lambda: _env("OPENAI_API_KEY") or _env("OPEN_AI_KEY"))
     openai_image_model: str = field(default_factory=lambda: _env("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare").removeprefix("openai:"))
     openai_image_quality: str = field(default_factory=lambda: _env("OPENAI_IMAGE_QUALITY", "low"))

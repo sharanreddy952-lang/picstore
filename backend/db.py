@@ -100,8 +100,19 @@ Connection = sqlite3.Connection | PostgresConnection
 def connect() -> Iterator[Connection]:
     settings = get_settings()
     if settings.database_url:
-        with psycopg.connect(postgres_conninfo(settings.database_url), autocommit=True, row_factory=dict_row) as pg:
+        from .database import engine
+
+        pooled = engine.raw_connection()
+        pg = pooled.driver_connection
+        row_factory = pg.row_factory
+        try:
+            pg.autocommit, pg.row_factory = True, dict_row
             yield PostgresConnection(pg)
+        finally:
+            # Hand the connection back the way SQLAlchemy sessions expect it.
+            if not pg.closed:
+                pg.autocommit, pg.row_factory = False, row_factory
+            pooled.close()
         return
     conn = sqlite3.connect(settings.db_path, timeout=10, isolation_level=None)
     conn.row_factory = sqlite3.Row

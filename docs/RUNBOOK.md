@@ -5,7 +5,7 @@
 1. **Server**: Docker host with a persistent disk. `cp backend/.env.example backend/.env` and fill it in.
    - `APP_ENV=production`, `TRUST_PROXY=1`, `ALLOWED_ORIGINS=https://your-domain`
    - Razorpay **live** keys, `RAZORPAY_WEBHOOK_SECRET`, `ADMIN_TOKEN` (`python -c "import secrets; print(secrets.token_urlsafe(32))"`)
-   - `ANTHROPIC_API_KEY` if you want the assistant
+   - `OPENAI_API_KEY` if you want the assistant
    - `DATABASE_URL` for PostgreSQL/Supabase (root `.env` or `backend/.env`); omit it for SQLite
    - In production the API refuses to start if any of these are unsafe; the log lists what to fix.
 2. **TLS + domain** in front of the `web` container (cloud load balancer, Caddy or Cloudflare). Add HSTS there.
@@ -77,8 +77,8 @@ in `uploads.data`, so database backups include them. After a restore, verify `/r
 | Customers pay but orders stay "Waiting for payment" | Webhook delivery log in Razorpay Dashboard (signature errors = wrong `RAZORPAY_WEBHOOK_SECRET`). Run `... backend.maintenance reconcile` |
 | "Too many requests" for everyone | `TRUST_PROXY`/nginx real-IP setup: all visitors share one IP (see comment in `deploy/nginx.conf`) |
 | Photo upload fails | `/readyz` storage check, disk space, nginx `client_max_body_size` |
-| Assistant button missing | `GET /api/agent/health`; `ANTHROPIC_API_KEY` set? daily cap reached (`AGENT_DAILY_TURN_CAP`)? |
-| Photo AI recommendations unavailable | `GET /api/design-previews`: check `ai_available`. Set `ANTHROPIC_API_KEY` in `backend/.env`, install `requirements.txt`, restart the API. `AGENT_MODEL` must support Anthropic vision. Template previews do not require a key. |
+| Assistant button missing | `GET /api/agent/health`; `OPENAI_API_KEY` set? daily cap reached (`AGENT_DAILY_TURN_CAP`)? |
+| Photo AI recommendations unavailable | `GET /api/design-previews`: check `ai_available`. Set `OPENAI_API_KEY` in `backend/.env`, install `requirements.txt`, restart the API. `AGENT_MODEL` must be an OpenAI model that supports vision. Template previews do not require a key. |
 | OpenAI image generation unavailable | `GET /api/design-previews`: check `image_generation_available`. Configure a private `OPENAI_API_KEY` (alias `OPEN_AI_KEY`) in `backend/.env`, install requirements and restart. `OPENAI_IMAGE_MODEL` defaults to `gpt-image-2.6-flare` and `OPENAI_IMAGE_QUALITY` to `low`; `gpt-5-mini` is not an image-editing model. Check OpenAI API billing, model access and organization verification. |
 | OpenAI edit failed or timed out | UI errors distinguish credentials, permissions, billing/rate limits, invalid edits and timeouts. Review provider usage before retrying: failed/time-out calls may incur charges. `OPENAI_IMAGE_DAILY_CAP` is separate from the assistant budget and counts requested images. No automatic retries. |
 | `/readyz` 503 | `problems` lists `database` or `storage` |
@@ -91,7 +91,7 @@ Every response carries `X-Request-ID`; the same id is on each log line (JSON log
 - Logs contain request paths and ids only: no bodies, phones or addresses.
 - Photos of finished orders are deleted after `UPLOAD_RETENTION_DAYS`. Order records are kept; delete them per your own retention policy and applicable law. Publish a privacy policy that covers the above.
 - Assistant conversation history is not purged automatically; apply an appropriate retention policy to `agent.db` or the PostgreSQL checkpoint tables.
-- Photo design previews use local browser mockups. Only when the customer clicks **Analyze my photos with AI** are up to three resized, metadata-stripped copies sent to Anthropic for recommendations. Cover this third-party processing in your privacy policy. Recommendations are not stored in the database; original uploads retain the existing retention policy.
+- Photo design previews use local browser mockups. Only when the customer clicks **Analyze my photos with AI** are up to three resized, metadata-stripped copies sent to OpenAI for recommendations. Cover this third-party processing in your privacy policy. Recommendations are not stored in the database; original uploads retain the existing retention policy.
 - Selecting a preview or **Select & checkout** sends no photos to an AI provider: it saves the cart and opens checkout with a preview. Direct gallery orders on frame pages are priced server-side at the catalog's frame price (INR 1,499); no base frame is required. The style name is shown in cart/checkout details and the validated `design_id` is stored on the order item for fulfillment. Startup adds the nullable column to existing SQLite databases; PostgreSQL schemas must already include it.
 - Cart previews include small JPEG thumbnails in this browser's `wraply-cart` storage (up to six photos, at most 320 pixels per side). They survive refresh and are removed with the cart item. The payment payload excludes these thumbnails. A generated-image thumbnail may be shown in checkout, but full-resolution generated artwork is download-only, not an order attachment. Include browser-stored photo previews in your privacy policy.
 - Clicking **Generate AI image (paid)** sends up to three resized, metadata-stripped photo copies to OpenAI for editing. Cover this separately in your privacy policy. Generated images are returned to the browser, not saved in server storage or the order; customers must download results before leaving the preview. Outputs can alter faces and details and are not guaranteed print-ready.
