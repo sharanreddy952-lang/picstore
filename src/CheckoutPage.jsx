@@ -44,7 +44,7 @@ const loadAddresses = () => {
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
-  const { items, subtotal, removeItem } = useCart()
+  const { items, subtotal, removeItem, loading, busy, error: cartError } = useCart()
   const [paymentError, setPaymentError] = useState('')
   const [addresses, setAddresses] = useState(loadAddresses)
   const [selectedAddressId, setSelectedAddressId] = useState(
@@ -112,6 +112,10 @@ export default function CheckoutPage() {
     event.preventDefault()
     setPaymentError('')
     setAddressError('')
+    if (busy || loading || cartError) {
+      setPaymentError('Wait for your cart to be saved before continuing.')
+      return
+    }
 
     if (isAddingAddress || !selectedAddress) {
       setAddressError(
@@ -140,6 +144,9 @@ export default function CheckoutPage() {
     }
   }
 
+  if (loading || cartError) {
+    return <><CollectionHeader /><main className="checkout-main"><p>{loading ? 'Loading your cart...' : 'Cart unavailable. Please retry.'}</p></main></>
+  }
   if (items.length === 0) {
     return (
       <div className="checkout-page">
@@ -314,14 +321,22 @@ export default function CheckoutPage() {
               {items.map((item) => (
                 <article key={item.cartId}>
                   <div>
-                    <img src={item.image} alt="" />
+                    {item.image && <img src={item.image} alt="" />}
                     <span>{item.quantity}</span>
                   </div>
                   <p><strong>{item.name}</strong><small>{item.details || item.type}</small></p>
                   <strong>{formatPrice(item.price * item.quantity)}</strong>
                   <button
                     type="button"
-                    onClick={() => removeItem(item.cartId)}
+                    onClick={async () => {
+                      try {
+                        await removeItem(item.cartId)
+                        setPaymentError('')
+                      } catch (error) {
+                        setPaymentError(error.message)
+                      }
+                    }}
+                    disabled={busy}
                     aria-label={`Delete ${item.name} from checkout`}
                     title="Delete item"
                   >
@@ -334,7 +349,7 @@ export default function CheckoutPage() {
             <div className="checkout-price-row"><span>Shipping</span><strong>Complimentary</strong></div>
             <div className="checkout-price-row checkout-price-total"><span>Total</span><strong>{formatPrice(subtotal)}</strong></div>
             {paymentError && <p className="checkout-payment-error" role="alert">{paymentError}</p>}
-            <button type="submit">Continue to payment methods</button>
+            <button type="submit" disabled={busy}>Continue to payment methods</button>
             <p><ShieldCheck size={13} /> Your checkout details are encrypted and protected.</p>
           </aside>
         </form>

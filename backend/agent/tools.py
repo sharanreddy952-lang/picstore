@@ -227,7 +227,7 @@ def escalate_to_human(reason: str, summary: str, config: RunnableConfig) -> str:
 
     Args:
         reason: Short category, e.g. 'cancellation', 'replacement', 'refund', 'complaint', 'other'.
-        summary: 2-4 sentences: what the customer wants, order number and contact details if they gave them.
+        summary: 2-4 sentences about what the customer wants. Do not include contact details.
     """
     with tx() as conn:
         add_handoff(conn, "agent", _thread(config), reason[:80], summary)
@@ -240,5 +240,5 @@ def escalate_to_human(reason: str, summary: str, config: RunnableConfig) -> str:
 
 ALL_TOOLS = [
     search_products, get_product, list_categories, browse_frames, show_products,
-    show_frame_collection, get_store_info, track_order, escalate_to_human,
+    show_frame_collection, get_store_info, escalate_to_human,
 ]

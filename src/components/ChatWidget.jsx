@@ -3,7 +3,7 @@ import { MessageCircle, RotateCcw, Send, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isAgentAvailable, resetSession, sendAgentMessage } from '../services/agent'
 
-const STORAGE_KEY = 'wraply-agent-messages'
+const STORAGE_KEY = 'wraply-agent-messages-v2'
 const GREETING = {
   role: 'assistant',
   text: "Hi! I'm Wraply's gifting assistant. Tell me who you're shopping for and the occasion, and I'll help you find something they'll love.",
@@ -47,7 +47,9 @@ export default function ChatWidget() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)))
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40).map((message) =>
+        message.role === 'user' ? { ...message, text: 'Your message (not saved for privacy).' } : message,
+      )))
     } catch {
       /* storage unavailable: the chat still works for this page view */
     }
@@ -110,7 +112,15 @@ export default function ChatWidget() {
           <div className="wraply-chat-log" ref={listRef} aria-live="polite">
             {messages.map((message, index) => (
               <div key={index} className={`wraply-chat-row ${message.role}`}>
-                <p className="wraply-chat-bubble">{message.text}</p>
+                <p className="wraply-chat-bubble">
+                  {message.role === 'assistant' && typeof message.text === 'string' && message.text.includes('/orders')
+                    ? message.text.split('/orders').map((part, partIndex) => (
+                      <React.Fragment key={partIndex}>
+                        {partIndex > 0 && <Link to="/orders">order tracking</Link>}{part}
+                      </React.Fragment>
+                    ))
+                    : message.text}
+                </p>
                 {message.cards?.length > 0 && (
                   <div className="wraply-chat-cards">
                     {message.cards.map((card) => (

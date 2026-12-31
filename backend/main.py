@@ -15,6 +15,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.sessions import SessionMiddleware
 
 from .catalog import router as catalog_router
 from .config import get_settings, production_problems
@@ -22,6 +23,8 @@ from .db import connect, init_db, postgres_conninfo
 from .design_previews import router as designs_router
 from .logging_setup import configure_logging, request_id_var
 from .routes_admin import router as admin_router
+from .routes_auth import router as auth_router
+from .routes_cart import router as cart_router
 from .routes_payments import router as payments_router
 from .storage import get_storage
 from .uploads import router as uploads_router
@@ -103,6 +106,16 @@ app = FastAPI(
 )
 
 app.add_middleware(
+    SessionMiddleware,
+    secret_key=get_settings().auth_secret or secrets.token_urlsafe(32),
+    session_cookie="wraply_oauth",
+    max_age=600,
+    same_site="lax",
+    https_only=_prod,
+    path="/api/auth",
+)
+
+app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().allowed_origins,
     allow_credentials=False,  # no cookies are used
@@ -167,6 +180,8 @@ app.include_router(catalog_router)
 app.include_router(payments_router)
 app.include_router(uploads_router)
 app.include_router(admin_router)
+app.include_router(auth_router)
+app.include_router(cart_router)
 app.include_router(designs_router)
 
 try:  # mounted only when the AI dependencies are installed

@@ -85,7 +85,7 @@ const getSavedCustomer = () => {
 }
 
 export default function PaymentPage() {
-  const { items, subtotal, clearCart } = useCart()
+  const { items, subtotal, clearCart, loading, busy, error: cartError, version } = useCart()
   const [customer] = useState(getSavedCustomer)
   const [selectedMethod, setSelectedMethod] = useState('card')
   const [selectedUpiApp, setSelectedUpiApp] = useState('')
@@ -93,6 +93,7 @@ export default function PaymentPage() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [error, setError] = useState('')
   const [receipt, setReceipt] = useState('')
+  const [cartWarning, setCartWarning] = useState('')
 
   const selected = methods.find((method) => method.id === selectedMethod)
   const paymentAction = selectedMethod === 'upi'
@@ -107,6 +108,10 @@ export default function PaymentPage() {
 
   const pay = async () => {
     setError('')
+    if (loading || busy || cartError) {
+      setError('Wait for your cart to be saved before paying.')
+      return
+    }
     if (selectedMethod === 'upi' && !selectedUpiApp) {
       setError('Select a UPI app before continuing.')
       return
@@ -121,7 +126,11 @@ export default function PaymentPage() {
         const codOrder = await placeCodOrder({ items, customer })
         rememberOrder(codOrder.receipt, customer.phone)
         setReceipt(codOrder.receipt)
-        clearCart()
+        try {
+          await clearCart(version)
+        } catch {
+          setCartWarning('Your order is confirmed, but the cart could not be cleared. Refresh your cart before placing another order.')
+        }
         sessionStorage.removeItem('wraply-checkout-customer')
         window.scrollTo({ top: 0, behavior: 'smooth' })
         return
@@ -135,7 +144,11 @@ export default function PaymentPage() {
       })
       rememberOrder(result.receipt, customer.phone)
       setReceipt(result.receipt)
-      clearCart()
+      try {
+        await clearCart(version)
+      } catch {
+        setCartWarning('Your payment is confirmed, but the cart could not be cleared. Refresh your cart before placing another order.')
+      }
       sessionStorage.removeItem('wraply-checkout-customer')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (paymentError) {
@@ -160,6 +173,7 @@ export default function PaymentPage() {
                 : 'Payment was verified securely. We will send order and delivery updates shortly.'}
             </p>
             <div>Order number <strong>{receipt}</strong></div>
+            {cartWarning && <p role="alert">{cartWarning}</p>}
             <Link className="button primary" to="/collections">Continue shopping</Link>
           </section>
         </main>
@@ -167,6 +181,9 @@ export default function PaymentPage() {
     )
   }
 
+  if (loading || cartError) {
+    return <><CollectionHeader /><main className="payment-main"><p>{loading ? 'Loading your cart...' : 'Cart unavailable. Please retry.'}</p></main></>
+  }
   if (!items.length || !customer) {
     return (
       <div className="payment-page">

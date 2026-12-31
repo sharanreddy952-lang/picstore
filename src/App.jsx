@@ -34,6 +34,8 @@ import { useCart } from './context/CartContext'
 import { useFavorites } from './context/FavoritesContext'
 import AccountMenu from './components/AccountMenu'
 import ChatWidget from './components/ChatWidget'
+import AuthPage from './AuthPage'
+import AdminUsersPage from './AdminUsersPage'
 
 const categories = [
   { name: 'Birthday', slug: 'birthday', icon: '🎂', tone: '#fff0e6' },
@@ -172,7 +174,8 @@ function SectionHeader({ eyebrow, title, text }) {
 }
 
 function ProductCard({ product }) {
-  const { addItem } = useCart()
+  const { addItem, loading: cartLoading, busy: cartBusy, error: cartSyncError } = useCart()
+  const [cartError, setCartError] = useState('')
   const { isFavorite, toggleFavorite } = useFavorites()
   const navigate = useNavigate()
   const productId = product.name
@@ -181,8 +184,9 @@ function ProductCard({ product }) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
 
-  const addProduct = () => {
-    addItem({
+  const addProduct = async () => {
+    try {
+      await addItem({
       cartId: `product-${product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       id: product.name,
       name: product.name,
@@ -190,7 +194,11 @@ function ProductCard({ product }) {
       price: Number(product.price.replace(/[^\d]/g, '')),
       quantity: 1,
       type: product.category,
-    })
+      })
+      setCartError('')
+    } catch (error) {
+      setCartError(error.message)
+    }
   }
 
   const openProduct = () => navigate(`/products/${productId}`)
@@ -241,6 +249,7 @@ function ProductCard({ product }) {
             {product.price} <del>{product.oldPrice}</del>
           </p>
           <button
+            disabled={cartLoading || cartBusy || Boolean(cartSyncError)}
             onClick={(event) => {
               event.stopPropagation()
               addProduct()
@@ -250,6 +259,7 @@ function ProductCard({ product }) {
             <ShoppingCart size={16} />
           </button>
         </div>
+        {cartError && <p role="alert">{cartError}</p>}
       </div>
     </article>
   )
@@ -332,6 +342,8 @@ function HomePage() {
           <Link to="/how-it-works" onClick={() => setMenuOpen(false)}>How it works</Link>
           <a href="#stories" onClick={() => setMenuOpen(false)}>Our stories</a>
           <Link to="/profile" onClick={() => setMenuOpen(false)}>My account</Link>
+          <Link to="/signin" onClick={() => setMenuOpen(false)}>Sign in</Link>
+          <Link to="/admin/users" onClick={() => setMenuOpen(false)}>Administrator users</Link>
           <Link to="/orders" onClick={() => setMenuOpen(false)}>My orders</Link>
         </nav>
         <div className="header-actions">
@@ -634,6 +646,9 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/payment" element={<PaymentPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/signin" element={<AuthPage />} />
+        <Route path="/signup" element={<AuthPage signup />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/orders" element={<OrderTrackingPage />} />
       </Routes>
       <SiteFooter />

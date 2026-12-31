@@ -46,6 +46,8 @@ export function CollectionHeader() {
           <Link to="/#stories">Gallery</Link>
           <Link to="/how-it-works" onClick={() => setMenuOpen(false)}>How it works</Link>
           <Link to="/profile" onClick={() => setMenuOpen(false)}>My account</Link>
+          <Link to="/signin" onClick={() => setMenuOpen(false)}>Sign in</Link>
+          <Link to="/admin/users" onClick={() => setMenuOpen(false)}>Administrator users</Link>
           <Link to="/orders" onClick={() => setMenuOpen(false)}>My orders</Link>
         </nav>
         <label className="collection-search">

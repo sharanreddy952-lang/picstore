@@ -81,6 +81,57 @@ CREATE TABLE IF NOT EXISTS handoffs (
     resolved BIGINT NOT NULL DEFAULT 0
 );
 
+-- Email/password accounts and external identities are deliberately not linked by email.
+CREATE TABLE IF NOT EXISTS auth_users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    password_hash TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_auth_users_password_email
+    ON auth_users (email) WHERE password_hash IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS auth_identities (
+    provider TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES auth_users (id),
+    PRIMARY KEY (provider, subject)
+);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES auth_users (id),
+    expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_users (
+    user_id TEXT PRIMARY KEY REFERENCES auth_users (id)
+);
+
+CREATE TABLE IF NOT EXISTS carts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT UNIQUE REFERENCES auth_users (id),
+    guest_token_hash TEXT UNIQUE,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    CHECK ((user_id IS NULL) <> (guest_token_hash IS NULL))
+);
+ALTER TABLE carts ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS cart_items (
+    cart_id TEXT NOT NULL REFERENCES carts (id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL,
+    item_json TEXT NOT NULL,
+    PRIMARY KEY (cart_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS cart_imports (
+    import_id TEXT PRIMARY KEY,
+    cart_id TEXT NOT NULL REFERENCES carts (id)
+);
+
 -- Customer data and photos must not be readable through Supabase's public Data API.
 -- The backend connects as the table owner, which is not restricted by row level security.
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
@@ -89,6 +140,13 @@ ALTER TABLE order_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE uploads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE webhook_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE handoffs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_identities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE carts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cart_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cart_imports ENABLE ROW LEVEL SECURITY;
 
 COMMIT;
 

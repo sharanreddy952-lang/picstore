@@ -33,6 +33,8 @@ def client(monkeypatch):
     monkeypatch.setitem(budget._image_daily, "images", 0)
     monkeypatch.setitem(budget._image_daily, "day", date.today())
     monkeypatch.setattr(designs, "_generation_lock", asyncio.Lock())
+    monkeypatch.setattr(designs.safety, "check_image", lambda _data: None)
+    monkeypatch.setattr(designs.safety, "sanitize_text", lambda text: text)
     app = FastAPI()
     app.include_router(designs.router)
     with TestClient(app) as client:
@@ -122,6 +124,27 @@ def test_missing_consent_is_rejected(client, monkeypatch):
     del payload["consent"]
     assert client.post("/api/design-previews/generate", json=payload).status_code == 422
     edit.assert_not_awaited()
+
+
+def test_generation_never_sends_rejected_image_to_provider(client, monkeypatch):
+    edit, _ = mock_editor(monkeypatch)
+    def reject(_image):
+        raise designs.safety.UnsafeContent()
+    monkeypatch.setattr(designs.safety, "check_image", reject)
+    assert client.post("/api/design-previews/generate", json=body()).status_code == 422
+    edit.assert_not_awaited()
+
+
+def test_generation_checks_provider_output_before_returning(client, monkeypatch):
+    edit, _ = mock_editor(monkeypatch)
+    checked = []
+    def reject_output(image):
+        checked.append(image)
+        if len(checked) == 2:
+            raise designs.safety.UnsafeContent()
+    monkeypatch.setattr(designs.safety, "check_image", reject_output)
+    assert client.post("/api/design-previews/generate", json=body()).status_code == 422
+    edit.assert_awaited_once()
 
 
 def test_generation_returns_provider_png_and_leaves_original_unchanged(client, monkeypatch):

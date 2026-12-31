@@ -178,7 +178,7 @@ export default function ProfilePage() {
           <div>
             <span className="eyebrow">My account</span>
             <h1>Your personal details</h1>
-            <p>Keep your contact information up to date for a smoother gifting experience.</p>
+            <p>These details and saved addresses stay in this browser; they are not synced with your account.</p>
           </div>
           {!isEditing && (
             <button type="button" className="profile-edit-button" onClick={startEditing}>

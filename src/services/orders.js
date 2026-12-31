@@ -1,7 +1,7 @@
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const STORAGE_KEY = 'wraply-my-orders'
 
-// There are no customer accounts, so this browser remembers { id, phone } for orders placed here.
+// This browser remembers { id, phone } for orders placed here; orders are not linked to accounts.
 // Every lookup still re-checks the order number AND phone on the server.
 export const getRememberedOrders = () => {
   try {

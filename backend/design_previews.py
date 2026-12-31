@@ -13,6 +13,7 @@ import warnings
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from . import safety
 from .agent.budget import count_image_generation, count_turn
 from .config import get_settings
 from .db import connect
@@ -232,6 +233,27 @@ def prepare_images(upload_ids: list[str]) -> list[dict]:
     } for data in prepare_photo_bytes(upload_ids)]
 
 
+async def check_ai_images(images: list[bytes], *, generated: bool = False) -> None:
+    try:
+        for image in images:
+            await asyncio.to_thread(safety.check_image, image)
+    except safety.UnsafeContent:
+        detail = ("The generated preview was blocked by the local safety check. Provider charges may still apply."
+                  if generated else "A photo cannot be processed safely for an AI preview.")
+        raise HTTPException(status_code=422, detail=detail) from None
+    except safety.SafetyUnavailable:
+        raise HTTPException(status_code=503, detail="Image safety checks are unavailable. Please try again later.") from None
+
+
+async def check_ai_text(text: str) -> str:
+    try:
+        return await asyncio.to_thread(safety.sanitize_text, text)
+    except safety.UnsafeContent:
+        raise HTTPException(status_code=422, detail="The text cannot be processed safely. Please rephrase.") from None
+    except safety.SafetyUnavailable:
+        raise HTTPException(status_code=503, detail="Text safety checks are unavailable. Please try again later.") from None
+
+
 async def recommend_designs(images: list[dict]) -> DesignRecommendations:
     from openai import (
         APIError, APITimeoutError, AsyncOpenAI, AuthenticationError, BadRequestError,
@@ -293,9 +315,17 @@ async def photo_recommendations(body: DesignRequest, request: Request):
     if not ai_available():
         raise HTTPException(status_code=503, detail="AI recommendations are unavailable. Configure OPENAI_API_KEY and install the backend requirements.")
     check(f"design-ip:{client_ip(request)}", limit=10, window_s=600)
-    images = await asyncio.to_thread(prepare_images, body.upload_ids)
+    photos = await asyncio.to_thread(prepare_photo_bytes, body.upload_ids)
+    await check_ai_images(photos)
+    images = [{
+        "type": "input_image",
+        "image_url": "data:image/jpeg;base64," + base64.b64encode(photo).decode("ascii"),
+    } for photo in photos]
     count_turn()
-    return await recommend_designs(images)
+    result = await recommend_designs(images)
+    for recommendation in result.recommendations:
+        recommendation.reason = await check_ai_text(recommendation.reason)
+    return result
 
 
 def generation_prompt(
@@ -391,6 +421,7 @@ async def generate_images(photos: list[bytes], body: GenerateRequest) -> Generat
         log.warning("OpenAI returned an unexpected number of images")
         raise HTTPException(status_code=502, detail="OpenAI did not return the requested number of images.")
     images = [await asyncio.to_thread(validate_generated_png, item.b64_json, body.size) for item in result.data]
+    await check_ai_images([base64.b64decode(image.split(",", 1)[1]) for image in images], generated=True)
     return GeneratedImages(template_id=body.template_id, size=body.size, images=images, model=s.openai_image_model)
 
 
@@ -402,6 +433,8 @@ async def generate_photo_design(body: GenerateRequest, request: Request):
     if _generation_lock.locked():
         raise HTTPException(status_code=429, detail="Another image is being generated. Please wait and try again.")
     async with _generation_lock:
+        body = body.model_copy(update={"prompt": await check_ai_text(body.prompt)})
         photos = await asyncio.to_thread(prepare_photo_bytes, body.upload_ids)
+        await check_ai_images(photos)
         count_image_generation(body.count)
         return await generate_images(photos, body)

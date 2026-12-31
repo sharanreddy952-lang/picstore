@@ -29,8 +29,7 @@ def topics() -> dict[str, str]:
             "share card numbers or OTPs in chat."
         ),
         "tracking": (
-            "Customers can open 'My orders' on the site, or ask the assistant with their order number "
-            "(for example WRP-261029-AB12) and the phone number used at checkout."
+            "Customers can open the My orders page at /orders to track their order."
         ),
         "cancellation": (
             "Customers can send a cancellation request from the 'My orders' page, or the assistant can pass the "

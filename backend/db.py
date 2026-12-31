@@ -64,6 +64,38 @@ CREATE TABLE IF NOT EXISTS handoffs(
   reference TEXT, reason TEXT NOT NULL, summary TEXT,
   created_at TEXT NOT NULL, resolved INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS auth_users(
+  id TEXT PRIMARY KEY, email TEXT NOT NULL, full_name TEXT NOT NULL,
+  password_hash TEXT, created_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_auth_users_password_email
+  ON auth_users(email) WHERE password_hash IS NOT NULL;
+CREATE TABLE IF NOT EXISTS auth_identities(
+  provider TEXT NOT NULL, subject TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES auth_users(id),
+  PRIMARY KEY(provider, subject)
+);
+CREATE TABLE IF NOT EXISTS auth_sessions(
+  token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES auth_users(id),
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS admin_users(
+  user_id TEXT PRIMARY KEY REFERENCES auth_users(id)
+);
+CREATE TABLE IF NOT EXISTS carts(
+  id TEXT PRIMARY KEY, user_id TEXT UNIQUE REFERENCES auth_users(id),
+  guest_token_hash TEXT UNIQUE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 0,
+  CHECK ((user_id IS NULL) != (guest_token_hash IS NULL))
+);
+CREATE TABLE IF NOT EXISTS cart_items(
+  cart_id TEXT NOT NULL REFERENCES carts(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL, item_json TEXT NOT NULL,
+  PRIMARY KEY(cart_id, item_id)
+);
+CREATE TABLE IF NOT EXISTS cart_imports(
+  import_id TEXT PRIMARY KEY, cart_id TEXT NOT NULL REFERENCES carts(id)
+);
 """
 
 
@@ -155,6 +187,13 @@ def init_db() -> None:
                 ("uploads", "id,filename,content_type,size,sha256,storage_key,order_id,item_cart_id,deleted,created_at,data"),
                 ("webhook_events", "event_id,received_at"),
                 ("handoffs", "id,source,reference,reason,summary,created_at,resolved"),
+                ("auth_users", "id,email,full_name,password_hash,created_at"),
+                ("auth_identities", "provider,subject,user_id"),
+                ("auth_sessions", "token_hash,user_id,expires_at"),
+                ("admin_users", "user_id"),
+                ("carts", "id,user_id,guest_token_hash,created_at,updated_at,version"),
+                ("cart_items", "cart_id,item_id,item_json"),
+                ("cart_imports", "import_id,cart_id"),
             ):
                 conn.execute(f"SELECT {columns} FROM {table} WHERE 1=0")
         return

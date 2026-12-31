@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from ..config import get_settings
 from ..ratelimit import check, client_ip
+from .. import safety
 from .budget import count_turn as _count_turn
 from .turns import extract_turn
 
@@ -42,15 +43,27 @@ async def chat(body: ChatIn, request: Request):
     check(f"chat-ip:{client_ip(request)}", limit=40, window_s=600)
     check(f"chat-session:{body.session_id}", limit=60, window_s=3600)
 
+    try:
+        message = await asyncio.to_thread(safety.sanitize_text, body.message)
+    except safety.UnsafeContent:
+        raise HTTPException(status_code=422, detail="This message cannot be processed safely. Please rephrase.") from None
+    except safety.SafetyUnavailable:
+        raise HTTPException(status_code=503, detail="The assistant's safety checks are unavailable. Please try again later.") from None
+
     _count_turn()
-    thread_id = f"web:{body.session_id}"
+    # Do not reuse checkpoints created before the safety controls were enabled.
+    thread_id = f"web:safe-v1:{body.session_id}"
     cfg = {"configurable": {"thread_id": thread_id}, "recursion_limit": get_settings().agent_max_steps}
     if len(_locks) > 5000:  # drop idle locks so anonymous sessions cannot grow memory forever
         for k in [k for k, v in _locks.items() if not v.locked()]:
             del _locks[k]
     async with _locks[thread_id]:
         try:
-            result = await graph.ainvoke({"messages": [HumanMessage(body.message)]}, cfg)
+            result = await graph.ainvoke({"messages": [HumanMessage(message)]}, cfg)
+        except safety.UnsafeContent:
+            raise HTTPException(status_code=422, detail="The assistant could not process this request safely.") from None
+        except safety.SafetyUnavailable:
+            raise HTTPException(status_code=503, detail="The assistant's safety checks are unavailable. Please try again later.") from None
         except GraphRecursionError:
             return ChatOut(reply="I couldn't work that out. Could you rephrase, or would you like me to connect you with our team?")
         except Exception:

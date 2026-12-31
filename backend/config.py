@@ -53,6 +53,12 @@ class Settings:
     razorpay_webhook_secret: str = field(default_factory=lambda: _env("RAZORPAY_WEBHOOK_SECRET"))
 
     admin_token: str = field(default_factory=lambda: _env("ADMIN_TOKEN"))  # empty = admin API disabled
+    auth_secret: str = field(default_factory=lambda: _env("AUTH_SECRET"), repr=False)
+    auth_public_url: str = field(default_factory=lambda: _env("AUTH_PUBLIC_URL", "http://localhost:5173").rstrip("/"))
+    google_client_id: str = field(default_factory=lambda: _env("GOOGLE_CLIENT_ID"))
+    google_client_secret: str = field(default_factory=lambda: _env("GOOGLE_CLIENT_SECRET"), repr=False)
+    microsoft_client_id: str = field(default_factory=lambda: _env("MICROSOFT_CLIENT_ID"))
+    microsoft_client_secret: str = field(default_factory=lambda: _env("MICROSOFT_CLIENT_SECRET"), repr=False)
 
     agent_model: str = field(default_factory=lambda: _env("AGENT_MODEL", "gpt-6.2-sol").removeprefix("openai:"))
     agent_max_steps: int = field(default_factory=lambda: int(_env("AGENT_MAX_STEPS", "14")))
@@ -83,6 +89,10 @@ def production_problems(s: Settings) -> list[str]:
         problems.append("ADMIN_TOKEN must be set (24+ characters) so orders can be managed")
     if not s.trust_proxy:
         problems.append("TRUST_PROXY must be 1 when running behind nginx/a load balancer (client IPs and rate limits)")
+    if len(s.auth_secret) < 32:
+        problems.append("AUTH_SECRET must be set (32+ characters)")
+    if not s.auth_public_url.startswith("https://"):
+        problems.append("AUTH_PUBLIC_URL must use HTTPS in production")
     bad_origins = [o for o in s.allowed_origins if o == "*" or "localhost" in o or "127.0.0.1" in o]
     if bad_origins:
         problems.append(f"ALLOWED_ORIGINS contains development origins: {bad_origins}")

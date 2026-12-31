@@ -137,11 +137,11 @@ def test_production_config_checks():
     bad = Settings(env="production", trust_proxy=False, allowed_origins=["http://localhost:5173"],
                    razorpay_key_id="", razorpay_key_secret="", razorpay_webhook_secret="short", admin_token="short")
     problems = " | ".join(production_problems(bad))
-    for needle in ("RAZORPAY_KEY_ID", "WEBHOOK_SECRET", "ADMIN_TOKEN", "TRUST_PROXY", "ALLOWED_ORIGINS"):
+    for needle in ("RAZORPAY_KEY_ID", "WEBHOOK_SECRET", "ADMIN_TOKEN", "TRUST_PROXY", "ALLOWED_ORIGINS", "AUTH_SECRET", "AUTH_PUBLIC_URL"):
         assert needle in problems
     good = Settings(env="production", trust_proxy=True, allowed_origins=["https://wraply.com"],
                     razorpay_key_id="rzp_live_x", razorpay_key_secret="s", razorpay_webhook_secret="w" * 20,
-                    admin_token="a" * 32)
+                    admin_token="a" * 32, auth_secret="s" * 32, auth_public_url="https://wraply.com")
     assert production_problems(good) == []
 
 
@@ -164,7 +164,7 @@ def test_admin_requires_token():
     with env_override(ADMIN_TOKEN=""):
         with pytest.raises(HTTPException) as e:
             require_admin(_Req({}), "anything")
-        assert e.value.status_code == 404
+        assert e.value.status_code == 401
     with env_override(ADMIN_TOKEN="t" * 30):
         require_admin(_Req({}), "t" * 30)
         with pytest.raises(HTTPException) as e:

@@ -59,7 +59,7 @@ export default function ProductPage() {
   const [selectedDesign, setSelectedDesign] = useState(null)
   const [cartDialogOpen, setCartDialogOpen] = useState(false)
   const [secondaryMessage, setSecondaryMessage] = useState(null)
-  const { addItem } = useCart()
+  const { addItem, loading: cartLoading, busy: cartBusy, error: cartSyncError } = useCart()
   const { isFavorite, toggleFavorite } = useFavorites()
   const isSaved = product ? isFavorite(product.id) : false
 
@@ -118,7 +118,7 @@ export default function ProductPage() {
       designPreview: preview,
     })
 
-  const checkoutDesign = (design, preview) => {
+  const checkoutDesign = async (design, preview) => {
     if (!design) {
       setSelectedDesign(null)
       return
@@ -126,29 +126,37 @@ export default function ProductPage() {
     if (fileNames.length < 2 || uploadIds.length !== fileNames.length) {
       throw new Error('Finish uploading both photos before continuing to checkout.')
     }
-    addItem(createCartItem(design, preview))
+    await addItem(createCartItem(design, preview))
     setSelectedDesign(design)
     navigate('/checkout')
   }
 
-  const addProductToCart = () => {
+  const addProductToCart = async () => {
     if (fileNames.length < 2) {
       setSecondaryMessage({ type: 'error', text: 'Add both photos before adding this personalized gift to your cart.' })
       return
     }
-    addItem(createCartItem())
-    setSecondaryMessage(null)
-    setCartDialogOpen(true)
+    try {
+      await addItem(createCartItem())
+      setSecondaryMessage(null)
+      setCartDialogOpen(true)
+    } catch (error) {
+      setSecondaryMessage({ type: 'error', text: error.message })
+    }
   }
 
-  const buyProductNow = () => {
+  const buyProductNow = async () => {
     if (fileNames.length < 2) {
       setSecondaryMessage({ type: 'error', text: 'Add both photos before continuing to checkout.' })
       return
     }
-    addItem(createCartItem())
-    setSecondaryMessage(null)
-    navigate('/checkout')
+    try {
+      await addItem(createCartItem())
+      setSecondaryMessage(null)
+      navigate('/checkout')
+    } catch (error) {
+      setSecondaryMessage({ type: 'error', text: error.message })
+    }
   }
 
   const toggleSavedProduct = () => {
@@ -335,8 +343,8 @@ export default function ProductPage() {
               </div>
             </div>
             <div className="purchase-actions">
-              <button onClick={addProductToCart}><ShoppingCart size={17} /> Add to cart</button>
-              <button onClick={buyProductNow}>
+              <button onClick={addProductToCart} disabled={cartLoading || cartBusy || Boolean(cartSyncError)}><ShoppingCart size={17} /> Add to cart</button>
+              <button onClick={buyProductNow} disabled={cartLoading || cartBusy || Boolean(cartSyncError)}>
                 Buy now <small>{formatPrice(product.price * quantity)}</small>
               </button>
             </div>

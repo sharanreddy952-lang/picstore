@@ -97,6 +97,7 @@ export default function FramesPage() {
   const [uploadIds, setUploadIds] = useState([])
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
+  const [cartError, setCartError] = useState('')
   const uploadRunRef = useRef(0)
   const [selectedFrame, setSelectedFrame] = useState('')
   const [selectedDesign, setSelectedDesign] = useState(null)
@@ -113,7 +114,7 @@ export default function FramesPage() {
   })
   const uploadInputRef = useRef(null)
   const [cartDialogOpen, setCartDialogOpen] = useState(false)
-  const { addItem } = useCart()
+  const { addItem, loading: cartLoading, busy: cartBusy, error: cartSyncError } = useCart()
 
   const previewPhotos = uploadedPhotos.length > 0 ? uploadedPhotos : [defaultPhoto]
   const uploadsReady = uploadedPhotos.length > 0 && !uploading && !uploadError && uploadIds.length === uploadedPhotos.length
@@ -210,14 +211,14 @@ export default function FramesPage() {
     }
   }
 
-  const selectDesign = (design, preview) => {
+  const selectDesign = async (design, preview) => {
     if (!design) {
       setSelectedDesign(null)
       setPersonalized(false)
       return
     }
     if (!uploadsReady) throw new Error('Finish uploading your photos before continuing to checkout.')
-    addItem({
+    await addItem({
       cartId: `${selected ? 'frame' : 'design'}-${selected?.id || design.id}-${crypto.randomUUID()}`,
       id: selected?.id || design.id,
       name: selected?.name || design.name,
@@ -259,9 +260,10 @@ export default function FramesPage() {
 
   const activeFilterCount = filters.orientation.length + filters.style.length
 
-  const addFrameToCart = () => {
+  const addFrameToCart = async () => {
     if (!selected || !personalized || !uploadsReady) return
-    addItem({
+    try {
+      await addItem({
       cartId: `frame-${selected.id}-${personalization.name || 'personalized'}-${selectedDesign?.id || 'original'}-${uploadIds.map((id) => id.slice(-4)).join('')}`,
       id: selected.id,
       name: selected.name,
@@ -272,8 +274,12 @@ export default function FramesPage() {
       details: [personalization.name, personalization.message, personalization.date, selectedDesign && `Design: ${selectedDesign.name}`].filter(Boolean).join(' · '),
       uploads: uploadIds,
       design_id: selectedDesign?.id || null,
-    })
-    setCartDialogOpen(true)
+      })
+      setCartError('')
+      setCartDialogOpen(true)
+    } catch (error) {
+      setCartError(error.message)
+    }
   }
 
   return (
@@ -441,7 +447,7 @@ export default function FramesPage() {
             personalized ? (
               <div className="frame-selection-actions">
                 <button onClick={() => setPersonalizerOpen(true)}>Edit</button>
-                <button onClick={addFrameToCart} disabled={!uploadsReady}>{uploading ? 'Uploading…' : 'Add to cart'}</button>
+                <button onClick={addFrameToCart} disabled={!uploadsReady || cartLoading || cartBusy || Boolean(cartSyncError)}>{uploading ? 'Uploading…' : 'Add to cart'}</button>
               </div>
             ) : (
               <button onClick={() => setPersonalizerOpen(true)}>Personalize this frame</button>
@@ -450,6 +456,7 @@ export default function FramesPage() {
             <button disabled>Choose a frame</button>
           )}
         </aside>
+        {cartError && <p className="upload-error" role="alert">{cartError}</p>}
 
         {personalizerOpen && (
           <div className="personalizer-backdrop" role="presentation">

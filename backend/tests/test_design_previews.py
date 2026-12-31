@@ -26,6 +26,8 @@ def client(monkeypatch):
     get_settings.cache_clear()
     ratelimit._hits.clear()
     monkeypatch.setitem(budget._daily, "turns", 0)
+    monkeypatch.setattr(designs.safety, "check_image", lambda _data: None)
+    monkeypatch.setattr(designs.safety, "sanitize_text", lambda text: text)
     app = FastAPI()
     app.include_router(designs.router)
     with TestClient(app) as client:
@@ -106,6 +108,19 @@ def test_no_key_keeps_templates_available_but_disables_analysis(client, monkeypa
     response = client.post("/api/design-previews/recommendations", json={"upload_ids": [save_photo()], "consent": True})
     assert response.status_code == 503
     assert len(client.get("/api/design-previews").json()["templates"]) == 50
+
+
+@pytest.mark.parametrize(("error", "status"), [
+    (designs.safety.UnsafeContent, 422), (designs.safety.SafetyUnavailable, 503),
+])
+def test_recommendations_do_not_send_unchecked_images(client, monkeypatch, error, status):
+    create = mock_provider(monkeypatch)
+    def reject(_image):
+        raise error()
+    monkeypatch.setattr(designs.safety, "check_image", reject)
+    response = client.post("/api/design-previews/recommendations", json={"upload_ids": [save_photo()], "consent": True})
+    assert response.status_code == status
+    create.assert_not_awaited()
 
 
 def test_original_design_ids_remain_supported():

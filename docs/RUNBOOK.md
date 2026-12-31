@@ -15,14 +15,16 @@
    - Online payment (card/UPI) completes and the order shows under *My orders*.
    - Pay, then close the tab immediately: the order still becomes `paid` (webhook).
    - COD order; upload photos in a product and a frame order; cancellation request.
-   - Assistant answers a gift question and tracks an order (order number + phone).
+   - Assistant answers a gift question and directs order tracking to My orders.
 6. **CSP**: nginx sends `Content-Security-Policy-Report-Only`. After the test orders above show no violations in the browser console, rename it to `Content-Security-Policy` in `deploy/nginx.conf`.
 7. **Monitoring**: uptime check on `https://your-domain/readyz` (200 = database and photo storage OK). Alert on non-200.
 8. **Verify a backup restores** (section 4) before you need one.
 
 ## 2. Day-to-day operations (staff API)
 
-All calls need `-H "X-Admin-Token: $ADMIN_TOKEN"`.
+The examples below use `-H "X-Admin-Token: $ADMIN_TOKEN"`. Signed-in administrator accounts can
+also use staff endpoints; see the administrator setup in the README. Admin account management requires
+a signed-in administrator and does not accept the integration token alone.
 
 ```bash
 H="X-Admin-Token: $ADMIN_TOKEN"; API=https://your-domain/api/admin
@@ -40,7 +42,7 @@ curl -H "$H" "$API/handoffs"                              # work queue: cancella
 curl -H "$H" -X POST "$API/handoffs/12/resolve"
 ```
 
-Customers see status changes immediately on *My orders*; the assistant reads the same data.
+Customers see status changes immediately on *My orders*; the assistant does not perform order lookups.
 
 **Work queue (`/handoffs`) reasons**
 | reason | what happened | what to do |
@@ -78,6 +80,7 @@ in `uploads.data`, so database backups include them. After a restore, verify `/r
 | "Too many requests" for everyone | `TRUST_PROXY`/nginx real-IP setup: all visitors share one IP (see comment in `deploy/nginx.conf`) |
 | Photo upload fails | `/readyz` storage check, disk space, nginx `client_max_body_size` |
 | Assistant button missing | `GET /api/agent/health`; `OPENAI_API_KEY` set? daily cap reached (`AGENT_DAILY_TURN_CAP`)? |
+| AI safety checks unavailable | Install the local safety dependencies and models described in the README and restart the API. The default container image does not include them. |
 | Photo AI recommendations unavailable | `GET /api/design-previews`: check `ai_available`. Set `OPENAI_API_KEY` in `backend/.env`, install `requirements.txt`, restart the API. `AGENT_MODEL` must be an OpenAI model that supports vision. Template previews do not require a key. |
 | OpenAI image generation unavailable | `GET /api/design-previews`: check `image_generation_available`. Configure a private `OPENAI_API_KEY` (alias `OPEN_AI_KEY`) in `backend/.env`, install requirements and restart. `OPENAI_IMAGE_MODEL` defaults to `gpt-image-2.6-flare` and `OPENAI_IMAGE_QUALITY` to `low`; `gpt-5-mini` is not an image-editing model. Check OpenAI API billing, model access and organization verification. |
 | OpenAI edit failed or timed out | UI errors distinguish credentials, permissions, billing/rate limits, invalid edits and timeouts. Review provider usage before retrying: failed/time-out calls may incur charges. `OPENAI_IMAGE_DAILY_CAP` is separate from the assistant budget and counts requested images. No automatic retries. |
